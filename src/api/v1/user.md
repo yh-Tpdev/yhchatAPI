@@ -850,3 +850,23 @@ POST /v1/user/device-offline
   "msg": "success"
 }
 ```
+
+## 获取在线设备列表
+
+GET v1/user/clients
+
+请求头:
+
+| 名称  | 必须 | 备注 |
+| ----- | ---- | ---- |
+| token | 是   | 无   |
+
+响应体：
+
+```protobuf
+// 获取在线设备
+<!-- @include: @src/full.proto#ClientsResponse -->
+
+// 在线设备信息
+<!-- @include: @src/full.proto#ClientsInfo -->
+```
