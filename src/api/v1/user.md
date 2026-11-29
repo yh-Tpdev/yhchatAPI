@@ -865,8 +865,8 @@ GET v1/user/clients
 
 ```protobuf
 // 获取在线设备
-<!-- @include: @src/full.proto#ClientsRequest -->
+<!-- @include: @src/full.proto#ClientsResponse -->
 
 // 在线设备信息
-<!-- @include: @src/full.proto#ClientsInfoResponse -->
+<!-- @include: @src/full.proto#ClientsInfo -->
 ```
