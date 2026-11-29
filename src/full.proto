@@ -960,3 +960,20 @@ message LiveMessage { // 对应 cmd: live_video_user_hang_up
 
 // 机器人看板更新推送
 // 和 BotBoardMessage 相同
+
+// 在线设备
+// #region ClientsRequest
+message ClientsRequest {
+    Status status = 1;           // 响应状态
+    ClientsInfo devices = 2; // 设备列表（多个）
+}
+// #endregion ClientsRequest
+
+// #region ClientsInfoResponse
+message ClientsInfoResponse  {
+    string user_id = 1;          // 用户id
+    string platform = 3;         // "android"/"windows"/"Web"
+    string device_id = 4;        // 设备ID
+    int64 login_timestamp = 5;   // 上线时间戳
+}
+// #endregion ClientsInfo
