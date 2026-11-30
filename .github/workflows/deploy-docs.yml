@@ -25,6 +25,8 @@ jobs:
 
       - name: 设置 pnpm
         uses: pnpm/setup@v3
+        with:
+          runtime: node@26
 
       - name: 构建文档
         env:
