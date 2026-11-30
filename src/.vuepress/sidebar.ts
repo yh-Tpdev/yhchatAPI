@@ -9,4 +9,6 @@ export default sidebar({
   "/api/bot/": "structure",
   "/api/web/": "structure",
   "/api/bot/v1/": "structure",
+  "/awesome": false,
+  "/contribution_guide": false
 });

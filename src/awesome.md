@@ -1,7 +1,6 @@
 ---
 title: Awesome 云湖 API
 icon: eye
-
 ---
 
 本文展示了一些使用了云湖 API 的开源项目，如果你也想将自己的项目加入以下列表，欢迎对 [本仓库](https://github.com/yh-Tpdev/yhchatAPI) 提出 Pull Request。
