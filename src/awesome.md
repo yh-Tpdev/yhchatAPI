@@ -26,6 +26,7 @@ icon: eye
 
 ### Go
 
+- [Yunhu-MyGO](https://github.com/Kauid323/Yunhu-MyGO)：基于 MyGo 的云湖（无许可证）
 - [YunhuUser2Matrix](https://github.com/Kauid323/YunhuUser2Matrix)：云湖 Matrix 服务端（GPL-3.0）
 
 ## 类型定义包
