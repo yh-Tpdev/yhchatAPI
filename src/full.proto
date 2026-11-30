@@ -353,7 +353,7 @@ message EditAvatarRequest {
 // #region ClientsResponse
 message ClientsResponse {
     Status status = 1;           // 响应状态
-    ClientsInfo devices = 2; // 设备列表（多个）
+    repeated ClientsInfo devices = 2; // 设备列表（多个）
 }
 // #endregion ClientsResponse
 
@@ -633,7 +633,7 @@ message ConversationListResponse {
 // #endregion ConversationListResponse
 
 // Friend
-// #region AddressBookListRequest 
+// #region AddressBookListRequest
 message AddressBookListRequest {
   string md5 = 2; // 上一次通讯录的 MD5,如果和服务端一致则返回空列表
 }
@@ -700,7 +700,7 @@ message RequestListResponse {
 // #endregion RequestListResponse
 
 // group-tag
-// #region TagMemberRequest 
+// #region TagMemberRequest
 message TagMemberRequest {
   Data data = 2;
   message Data {
@@ -715,7 +715,7 @@ message TagMemberRequest {
 // group
 
 // 获取群聊信息
-// #region GroupInfoRequest 
+// #region GroupInfoRequest
 message GroupInfoRequest {
   string group_id = 2; // 群聊 ID
 }
