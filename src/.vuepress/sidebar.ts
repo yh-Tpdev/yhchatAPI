@@ -8,5 +8,5 @@ export default sidebar({
   "/api/web/v1/": "structure",
   "/api/bot/": "structure",
   "/api/web/": "structure",
-  "/api/bot/接入准备/": "structure",
+  "/api/bot/v1/": "structure",
 });
