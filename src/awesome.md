@@ -13,15 +13,21 @@ icon: eye
 ### TypeScript
 
 - [NanoYunHu](https://github.com/TASA-Ed/nanoyunhu): 纯协议无头云湖实现（AGPL-3.0）
+- [yunhu-richkobe](https://github.com/yibanm/yunhu-richkobe)：云湖第三方客户端科比版（无许可证）
 
 ### Kotlin
 
 - [Murexide](https://github.com/murexide-project/Murexide): 一个云湖第三方客户端，采用 Material 3 设计。（GPL-3.0）
 - [Yhchat_MD3](https://github.com/Kauid323/Yhchat_MD3): 一个云湖第三方客户端，由ai强力驱动编写。（GPL-3.0）
+- [yhtv](https://github.com/digitalbaka/yhtv)：云湖电视版（MIT）
 
 ### Java
 
 - [YunHuGram](https://github.com/Kauid323/YunHuGram): 基于 Telegram 的云湖第三方客户端（GPL-2.0）
+
+### Go
+
+- [YunhuUser2Matrix](https://github.com/Kauid323/YunhuUser2Matrix)：云湖 Matrix 服务端（GPL-3.0）
 
 ## 类型定义包
 
@@ -38,3 +44,8 @@ icon: eye
 ### Python
 
 - [ErisPulse-YunhuUserAdapter](https://github.com/wsu2059q/ErisPulse-YunhuUserAdapter): 基于云湖用户账户而实现的 ErisPulse 适配器（GPL-3.0）
+- [nonebot-adapter-yunhu)](https://github.com/molanp/nonebot-adapter-yunhu)：云湖的NoneBot适配器（MIT）
+
+### TypeScript
+
+- [adapter-yunhupro](https://github.com/FLY1919/adapter-yunhupro)：云湖koishi适配器（Apache-2.0）
