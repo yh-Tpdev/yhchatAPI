@@ -30,16 +30,6 @@ export default hopeTheme({
   footer: "云湖非官方 API 文档",
   displayFooter: true,
 
-  // 加密配置
-  encrypt: {
-    config: {
-      "/demo/encrypt.html": {
-        hint: "Password: 1234",
-        password: "1234",
-      },
-    },
-  },
-
   // 多语言配置
   metaLocales: {
     editLink: "在 GitHub 上编辑此页",
@@ -63,7 +53,7 @@ export default hopeTheme({
       resolvePath: (file) => {
         if (file.startsWith("@src"))
           return file.replace("@src", path.resolve(__dirname, ".."));
-        
+
         return file;
       },
     },

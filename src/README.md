@@ -78,3 +78,7 @@ footer: 使用 <a href="https://theme-hope.vuejs.press/zh/" target="_blank">VueP
 **所有API信息仅限参考**  
 **所有API调用请遵循相关法律法规以及云湖的用户协议,本项目仅用于学习研究用途.**  
 **由于文档的特殊性,可能会因为某些原因随时停止服务.**
+
+## 联系
+
+- [GitHub](https://github.com/yh-Tpdev/yhchatAPI)
