@@ -9,17 +9,13 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 本教程中未特别说明情况下 proto 的 WsInfo 均为以下部分:
 
-```protobuf
-<!-- @include: @src/full.proto#WsInfo -->
-```
+<<< @src/full.proto#WsInfo {protobuf}
 
 ::: warning
 请先在 proto 文件中添加 `import "google/protobuf/any.proto";` 以支持 Any 类型.\
 此处使用的是 Protobuf 的 Wrapper,解析时请务必注意!Wrapper 结构如下:
 
-```protobuf
-<!-- @include: @src/full.proto#WsWrapper -->
-```
+<<< @src/full.proto#WsWrapper {protobuf}
 
 下述 ws 的 proto 结构均为均为不带 Wrapper 的结构.
 
@@ -27,19 +23,21 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 ::: tip 本页 proto 的共用内容
 
-```protobuf
-// 命令
-<!-- @include: @src/full.proto#Cmd  -->
+命令
 
-// 内容类型
-<!-- @include: @src/full.proto#ContentType  -->
+<<< @src/full.proto#Cmd {protobuf}
 
-// 消息内容
-<!-- @include: @src/full.proto#MsgContent  -->
+内容类型
 
-// 仅文本的消息内容类型
-<!-- @include: @src/full.proto#ContentTypeTextOnly  -->
-```
+<<< @src/full.proto#ContentType {protobuf}
+
+消息内容
+
+<<< @src/full.proto#MsgContent {protobuf}
+
+仅文本的消息内容类型
+
+<<< @src/full.proto#ContentTypeTextOnly {protobuf}
 
 :::
 
@@ -86,10 +84,9 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-// 心跳包返回信息
-<!-- @include: @src/full.proto#HeartbeatAckResponse -->
-```
+心跳包返回信息
+
+<<< @src/full.proto#HeartbeatAckResponse {protobuf}
 
 ## 草稿同步
 
@@ -109,18 +106,13 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 接收草稿同步
 
-```protobuf
-// 接收草稿同步
-<!-- @include: @src/full.proto#MsgInput -->
-```
+<<< @src/full.proto#MsgInput {protobuf}
 
 ## 推送消息
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#PushMessage -->
-```
+<<< @src/full.proto#PushMessage {protobuf}
 
 ## 编辑消息接收
 
@@ -128,9 +120,7 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#PushMessage -->
-```
+<<< @src/full.proto#PushMessage {protobuf}
 
 ## 接受邀请消息
 
@@ -140,9 +130,7 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#InviteApplyResponse -->
-```
+<<< @src/full.proto#InviteApplyResponse {protobuf}
 
 ## 流式消息
 
@@ -152,25 +140,19 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#StreamMessage -->
-```
+<<< @src/full.proto#StreamMessage {protobuf}
 
 ## 用户挂断语音
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#LiveMessage -->
-```
+<<< @src/full.proto#LiveMessage {protobuf}
 
 ## 机器人看板更新推送
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#BotBoardMessage -->
-```
+<<< @src/full.proto#BotBoardMessage {protobuf}
 
 ## 封禁消息推送
 
@@ -178,6 +160,4 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#PushMessage -->
-```
+<<< @src/full.proto#PushMessage {protobuf}

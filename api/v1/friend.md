@@ -162,15 +162,11 @@ POST /v1/friend/address-book-list
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#AddressBookListRequest-->
-```
+<<< @src/full.proto#AddressBookListRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#AddressBookListResponse-->
-```
+<<< @src/full.proto#AddressBookListResponse {protobuf}
 
 ## 获取申请/邀请列表
 
@@ -186,9 +182,7 @@ POST /v1/friend/request-list
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#RequestListResponse -->
-```
+<<< @src/full.proto#RequestListResponse {protobuf}
 
 ## 设置会话免打扰
 

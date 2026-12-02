@@ -6,13 +6,13 @@ url: /api/v1/group.md
 
 ::: tip 本页 proto 共用字段
 
-```protobuf
-// 群聊数据
-<!-- @include: @src/full.proto#GroupData    -->
+群聊数据
 
-// 机器人数据
-<!-- @include: @src/full.proto#BotData     -->
-```
+<<< @src/full.proto#GroupData {protobuf}
+
+机器人数据
+
+<<< @src/full.proto#BotData {protobuf}
 
 :::
 
@@ -34,15 +34,11 @@ POST /v1/group/info
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#GroupInfoRequest -->
-```
+<<< @src/full.proto#GroupInfoRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#GroupInfoResponse -->
-```
+<<< @src/full.proto#GroupInfoResponse {protobuf}
 
 ## 获取群成员列表
 
@@ -58,15 +54,11 @@ POST /v1/group/list-member
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#ListMemberRequest -->
-```
+<<< @src/full.proto#ListMemberRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#ListMemberResponse -->
-```
+<<< @src/full.proto#ListMemberResponse {protobuf}
 
 ## 获取群聊语音房间
 
@@ -604,15 +596,11 @@ POST /v1/group/edit-group
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#EditGroupRequest -->
-```
+<<< @src/full.proto#EditGroupRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 获取群机器人列表
 
@@ -628,15 +616,11 @@ POST /v1/group/bot-list
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#BotListRequest -->
-```
+<<< @src/full.proto#BotListRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#BotListResponse -->
-```
+<<< @src/full.proto#BotListResponse {protobuf}
 
 ## 移除群聊内机器人
 
@@ -747,15 +731,11 @@ POST /v1/group/info-add-friend
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#InfoAddFriendRequest -->
-```
+<<< @src/full.proto#InfoAddFriendRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#InfoAddFriendResponse -->
-```
+<<< @src/full.proto#InfoAddFriendResponse {protobuf}
 
 ## 设置群聊消息自动销毁时间
 
@@ -831,15 +811,11 @@ POST /v1/group/create-group
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#CreateGroupRequest -->
-```
+<<< @src/full.proto#CreateGroupRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#CreateGroupResponse -->
-```
+<<< @src/full.proto#CreateGroupResponse {protobuf}
 
 ## 解散群聊
 
@@ -855,15 +831,11 @@ POST /v1/group/dismiss-group
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#DismissGroupRequest -->
-```
+<<< @src/full.proto#DismissGroupRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 获取语音房间列表
 

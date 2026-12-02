@@ -108,19 +108,17 @@ url: /api/index.md
 chat\_type 聊天对象的类型: 1-用户, 2-群组, 3-机器人\
 对应 proto enum 如下,后续不会单独列出
 
-```protobuf
-<!-- @include: @src/full.proto#ChatType  -->
-```
+<<< @src/full.proto#ChatType {protobuf}
 
 content\_type 信息类型: 1-文本，2-图片，3-markdown，4-文件，5-表单，6-文章，7-表情，8-html，11-语音，13-语音通话, 14-A2UI,对应 proto enum 如下,后续不会单独列出
 
-```protobuf
-// 正常消息的
-<!-- @include: @src/full.proto#ContentType   -->
+正常消息的
 
-// 纯文本的
-<!-- @include: @src/full.proto#ContentTypeTextOnly   -->
-```
+<<< @src/full.proto#ContentType {protobuf}
+
+纯文本的
+
+<<< @src/full.proto#ContentTypeTextOnly {protobuf}
 
 **请求类型一定要正确不然后端会直接返回 404!**
 
@@ -686,9 +684,7 @@ POST /open-apis/v1/bot/messages?token={机器人token}&chat-id={目标信息ID}&
 url: /api/full_proto.md
 ---
 # 完整 proto
-```protobuf
-<!-- @include: @src/full.proto -->
-```
+<<< @src/full.proto {protobuf}
 
 ---
 
@@ -836,13 +832,13 @@ url: /api/v1/bot.md
 
 ::: tip 本页 proto 的共用字段
 
-```protobuf
-// 机器人看板消息
-<!-- @include: @src/full.proto#BotBoardMessage   -->
+机器人看板消息
 
-// 机器人数据
-<!-- @include: @src/full.proto#BotData   -->
-```
+<<< @src/full.proto#BotBoardMessage {protobuf}
+
+机器人数据
+
+<<< @src/full.proto#BotData {protobuf}
 
 :::
 
@@ -1111,16 +1107,11 @@ POST /v1/bot/bot-info
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#BotInfoRequest-->
-```
+<<< @src/full.proto#BotInfoRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#BotInfoResponse-->
-
-```
+<<< @src/full.proto#BotInfoResponse {protobuf}
 
 ## 获取机器人群聊看板
 
@@ -1134,15 +1125,11 @@ POST /v1/bot/board
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#BoardRequest-->
-```
+<<< @src/full.proto#BoardRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#BoardResponse-->
-```
+<<< @src/full.proto#BoardResponse {protobuf}
 
 ## 删除用户对机器人的添加
 
@@ -1327,15 +1314,11 @@ POST /v1/bot/create-bot
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#CreateBotRequest-->
-```
+<<< @src/full.proto#CreateBotRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#CreateBotResponse-->
-```
+<<< @src/full.proto#CreateBotResponse {protobuf}
 
 ## 设置机器人消息订阅接口
 
@@ -1812,15 +1795,11 @@ POST /v1/bot/follower-list
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#ListFollowerRequest-->
-```
+<<< @src/full.proto#ListFollowerRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#ListFollowerResponse-->
-```
+<<< @src/full.proto#ListFollowerResponse {protobuf}
 
 ## 获取加入群聊列表
 
@@ -1836,15 +1815,11 @@ POST /v1/bot/join-group-list
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#JoinGroupListRequest-->
-```
+<<< @src/full.proto#JoinGroupListRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#JoinGroupListResponse-->
-```
+<<< @src/full.proto#JoinGroupListResponse {protobuf}
 
 ---
 
@@ -3911,15 +3886,11 @@ POST /v1/conversation/list
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ConversationListRequest-->
-```
+<<< @src/full.proto#ConversationListRequest {protobuf}
 
 响应体:
 
-```proto
-<!-- @include: @src/full.proto#ConversationListResponse-->
-```
+<<< @src/full.proto#ConversationListResponse {protobuf}
 
 ## 更改对话排序
 
@@ -4697,15 +4668,11 @@ POST /v1/friend/address-book-list
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#AddressBookListRequest-->
-```
+<<< @src/full.proto#AddressBookListRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#AddressBookListResponse-->
-```
+<<< @src/full.proto#AddressBookListResponse {protobuf}
 
 ## 获取申请/邀请列表
 
@@ -4721,9 +4688,7 @@ POST /v1/friend/request-list
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#RequestListResponse -->
-```
+<<< @src/full.proto#RequestListResponse {protobuf}
 
 ## 设置会话免打扰
 
@@ -4996,15 +4961,11 @@ POST /v1/group-tag/members
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#TagMemberRequest -->
-```
+<<< @src/full.proto#TagMemberRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMemberResponse -->
-```
+<<< @src/full.proto#ListMemberResponse {protobuf}
 
 ---
 
@@ -5017,13 +4978,13 @@ url: /api/v1/group.md
 
 ::: tip 本页 proto 共用字段
 
-```protobuf
-// 群聊数据
-<!-- @include: @src/full.proto#GroupData    -->
+群聊数据
 
-// 机器人数据
-<!-- @include: @src/full.proto#BotData     -->
-```
+<<< @src/full.proto#GroupData {protobuf}
+
+机器人数据
+
+<<< @src/full.proto#BotData {protobuf}
 
 :::
 
@@ -5045,15 +5006,11 @@ POST /v1/group/info
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#GroupInfoRequest -->
-```
+<<< @src/full.proto#GroupInfoRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#GroupInfoResponse -->
-```
+<<< @src/full.proto#GroupInfoResponse {protobuf}
 
 ## 获取群成员列表
 
@@ -5069,15 +5026,11 @@ POST /v1/group/list-member
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#ListMemberRequest -->
-```
+<<< @src/full.proto#ListMemberRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#ListMemberResponse -->
-```
+<<< @src/full.proto#ListMemberResponse {protobuf}
 
 ## 获取群聊语音房间
 
@@ -5615,15 +5568,11 @@ POST /v1/group/edit-group
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#EditGroupRequest -->
-```
+<<< @src/full.proto#EditGroupRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 获取群机器人列表
 
@@ -5639,15 +5588,11 @@ POST /v1/group/bot-list
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#BotListRequest -->
-```
+<<< @src/full.proto#BotListRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#BotListResponse -->
-```
+<<< @src/full.proto#BotListResponse {protobuf}
 
 ## 移除群聊内机器人
 
@@ -5758,15 +5703,11 @@ POST /v1/group/info-add-friend
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#InfoAddFriendRequest -->
-```
+<<< @src/full.proto#InfoAddFriendRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#InfoAddFriendResponse -->
-```
+<<< @src/full.proto#InfoAddFriendResponse {protobuf}
 
 ## 设置群聊消息自动销毁时间
 
@@ -5842,15 +5783,11 @@ POST /v1/group/create-group
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#CreateGroupRequest -->
-```
+<<< @src/full.proto#CreateGroupRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#CreateGroupResponse -->
-```
+<<< @src/full.proto#CreateGroupResponse {protobuf}
 
 ## 解散群聊
 
@@ -5866,15 +5803,11 @@ POST /v1/group/dismiss-group
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#DismissGroupRequest -->
-```
+<<< @src/full.proto#DismissGroupRequest {protobuf}
 
 响应数据
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 获取语音房间列表
 
@@ -6312,15 +6245,11 @@ POST /v1/instruction/list
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#GetBotInstructionRequest -->
-```
+<<< @src/full.proto#GetBotInstructionRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#GetBotInstructionResponse -->
-```
+<<< @src/full.proto#GetBotInstructionResponse {protobuf}
 
 ---
 
@@ -6982,19 +6911,21 @@ url: /api/v1/msg.md
 
 ::: tip 本页 proto 的共用字段
 
-```protobuf
-// 消息内容
-<!-- @include: @src/full.proto#MsgContent  -->
+消息内容
 
-// 发送者信息
-<!-- @include: @src/full.proto#Sender   -->
+<<< @src/full.proto#MsgContent {protobuf}
 
-// 命令信息
-<!-- @include: @src/full.proto#Cmd   -->
+发送者信息
 
-// 标签信息
-<!-- @include: @src/full.proto#Tag   -->
-```
+<<< @src/full.proto#Sender {protobuf}
+
+命令信息
+
+<<< @src/full.proto#Cmd {protobuf}
+
+标签信息
+
+<<< @src/full.proto#Tag {protobuf}
 
 :::
 
@@ -7010,9 +6941,7 @@ POST /v1/msg/send-message
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#SendMsgRequest -->
-```
+<<< @src/full.proto#SendMsgRequest {protobuf}
 
 :::: details 发送消息指引
 
@@ -7322,9 +7251,7 @@ POST /v1/msg/send-message
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 编辑消息
 
@@ -7344,16 +7271,13 @@ POST /v1/msg/edit-message
 
 请求体:
 
-```protobuf
-// 懒得改名了,就这样吧
-<!-- @include: @src/full.proto#SendMsgRequest -->
-```
+懒得改名了,就这样吧
+
+<<< @src/full.proto#SendMsgRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 按消息序列列出消息（不包含指定消息）
 
@@ -7372,16 +7296,13 @@ POST /v1/msg/list-message-by-seq
 
 请求体:
 
-```protobuf
-// 通过消息序列列出消息
-<!-- @include: @src/full.proto#ListMsgBySeqRequest-->
-```
+通过消息序列列出消息
+
+<<< @src/full.proto#ListMsgBySeqRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 列出消息
 
@@ -7399,16 +7320,12 @@ POST /v1/msg/list-message
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgRequest-->
-```
+<<< @src/full.proto#ListMsgRequest {protobuf}
 
 响应体:\
 列出的是指定消息 ID 前的消息.
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 按消息ID列出消息（包含消息id指定的消息）
 
@@ -7430,15 +7347,11 @@ POST /v1/msg/list-message-by-mid-seq
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgByMidSeqRequest-->
-```
+<<< @src/full.proto#ListMsgByMidSeqRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 获取信息历史编辑内容
 
@@ -7495,15 +7408,11 @@ POST /v1/msg/button-report
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ButtonReportRequest-->
-```
+<<< @src/full.proto#ButtonReportRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 撤回信息
 
@@ -7517,15 +7426,11 @@ POST /v1/msg/recall-msg
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#RecallMsg -->
-```
+<<< @src/full.proto#RecallMsg {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse-->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 批量撤回消息
 
@@ -7539,15 +7444,11 @@ POST /v1/msg/recall-msg-batch
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#RecallMsg -->
-```
+<<< @src/full.proto#RecallMsg {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse-->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 文件消息下载记录
 
@@ -7623,15 +7524,11 @@ POST v1/msg/pic-list-message-by-mid-seq
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#PicListMsgByMidSeqRequest -->
-```
+<<< @src/full.proto#PicListMsgByMidSeqRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 删除消息
 
@@ -8560,10 +8457,9 @@ url: /api/v1/user.md
 
 ::: tip 本页 proto 的共用字段
 
-```protobuf
-// VIP 状态
-<!-- @include: @src/full.proto#VipStatus  -->
-```
+VIP 状态
+
+<<< @src/full.proto#VipStatus {protobuf}
 
 :::
 
@@ -8623,9 +8519,7 @@ GET /v1/user/info
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#UserInfo -->
-```
+<<< @src/full.proto#UserInfo {protobuf}
 
 ## 获取用户信息
 
@@ -8639,25 +8533,25 @@ POST /v1/user/get-user
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#GetUserRequest -->
-```
+<<< @src/full.proto#GetUserRequest {protobuf}
 
 响应体:
 
-```protobuf
-// 勋章信息
-<!-- @include: @src/full.proto#MedalInfo -->
+勋章信息
 
-// 备注信息
-<!-- @include: @src/full.proto#RemarkInfo -->
+<<< @src/full.proto#MedalInfo {protobuf}
 
-// 个人信息
-<!-- @include: @src/full.proto#ProfileInfo -->
+备注信息
 
-// 获取用户响应
-<!-- @include: @src/full.proto#GetUserResponse -->
-```
+<<< @src/full.proto#RemarkInfo {protobuf}
+
+个人信息
+
+<<< @src/full.proto#ProfileInfo {protobuf}
+
+获取用户响应
+
+<<< @src/full.proto#GetUserResponse {protobuf}
 
 ## 获取自身勋章
 
@@ -8671,13 +8565,13 @@ POST /v1/user/medal
 
 响应体:
 
-```protobuf
-// 获取自身勋章
-<!-- @include: @src/full.proto#GetSelfMedal -->
+获取自身勋章
 
-// 勋章信息
-<!-- @include: @src/full.proto#MedalInfo -->
-```
+<<< @src/full.proto#GetSelfMedal {protobuf}
+
+勋章信息
+
+<<< @src/full.proto#MedalInfo {protobuf}
 
 ## 更改自身名称
 
@@ -8691,15 +8585,11 @@ POST /v1/user/edit-nickname
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#EditNicknameRequest -->
-```
+<<< @src/full.proto#EditNicknameRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 更改自身头像
 
@@ -8713,15 +8603,11 @@ POST /v1/user/edit-avatar
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#EditAvatarRequest -->
-```
+<<< @src/full.proto#EditAvatarRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 用户邮箱密码登录
 
@@ -9406,13 +9292,13 @@ GET v1/user/clients
 
 响应体：
 
-```protobuf
-// 获取在线设备
-<!-- @include: @src/full.proto#ClientsResponse -->
+获取在线设备
 
-// 在线设备信息
-<!-- @include: @src/full.proto#ClientsInfo -->
-```
+<<< @src/full.proto#ClientsResponse {protobuf}
+
+在线设备信息
+
+<<< @src/full.proto#ClientsInfo {protobuf}
 
 ---
 
@@ -10316,17 +10202,13 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 本教程中未特别说明情况下 proto 的 WsInfo 均为以下部分:
 
-```protobuf
-<!-- @include: @src/full.proto#WsInfo -->
-```
+<<< @src/full.proto#WsInfo {protobuf}
 
 ::: warning
 请先在 proto 文件中添加 `import "google/protobuf/any.proto";` 以支持 Any 类型.\
 此处使用的是 Protobuf 的 Wrapper,解析时请务必注意!Wrapper 结构如下:
 
-```protobuf
-<!-- @include: @src/full.proto#WsWrapper -->
-```
+<<< @src/full.proto#WsWrapper {protobuf}
 
 下述 ws 的 proto 结构均为均为不带 Wrapper 的结构.
 
@@ -10334,19 +10216,21 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 ::: tip 本页 proto 的共用内容
 
-```protobuf
-// 命令
-<!-- @include: @src/full.proto#Cmd  -->
+命令
 
-// 内容类型
-<!-- @include: @src/full.proto#ContentType  -->
+<<< @src/full.proto#Cmd {protobuf}
 
-// 消息内容
-<!-- @include: @src/full.proto#MsgContent  -->
+内容类型
 
-// 仅文本的消息内容类型
-<!-- @include: @src/full.proto#ContentTypeTextOnly  -->
-```
+<<< @src/full.proto#ContentType {protobuf}
+
+消息内容
+
+<<< @src/full.proto#MsgContent {protobuf}
+
+仅文本的消息内容类型
+
+<<< @src/full.proto#ContentTypeTextOnly {protobuf}
 
 :::
 
@@ -10393,10 +10277,9 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-// 心跳包返回信息
-<!-- @include: @src/full.proto#HeartbeatAckResponse -->
-```
+心跳包返回信息
+
+<<< @src/full.proto#HeartbeatAckResponse {protobuf}
 
 ## 草稿同步
 
@@ -10416,18 +10299,13 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 接收草稿同步
 
-```protobuf
-// 接收草稿同步
-<!-- @include: @src/full.proto#MsgInput -->
-```
+<<< @src/full.proto#MsgInput {protobuf}
 
 ## 推送消息
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#PushMessage -->
-```
+<<< @src/full.proto#PushMessage {protobuf}
 
 ## 编辑消息接收
 
@@ -10435,9 +10313,7 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#PushMessage -->
-```
+<<< @src/full.proto#PushMessage {protobuf}
 
 ## 接受邀请消息
 
@@ -10447,9 +10323,7 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#InviteApplyResponse -->
-```
+<<< @src/full.proto#InviteApplyResponse {protobuf}
 
 ## 流式消息
 
@@ -10459,25 +10333,19 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#StreamMessage -->
-```
+<<< @src/full.proto#StreamMessage {protobuf}
 
 ## 用户挂断语音
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#LiveMessage -->
-```
+<<< @src/full.proto#LiveMessage {protobuf}
 
 ## 机器人看板更新推送
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#BotBoardMessage -->
-```
+<<< @src/full.proto#BotBoardMessage {protobuf}
 
 ## 封禁消息推送
 
@@ -10485,9 +10353,7 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 返回数据
 
-```protobuf
-<!-- @include: @src/full.proto#PushMessage -->
-```
+<<< @src/full.proto#PushMessage {protobuf}
 
 ---
 
