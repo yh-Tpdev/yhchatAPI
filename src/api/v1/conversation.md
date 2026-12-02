@@ -44,15 +44,11 @@ POST /v1/conversation/list
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ConversationListRequest-->
-```
+<<< @src/full.proto#ConversationListRequest {protobuf}
 
 响应体:
 
-```proto
-<!-- @include: @src/full.proto#ConversationListResponse-->
-```
+<<< @src/full.proto#ConversationListResponse {protobuf}
 
 ## 更改对话排序
 

@@ -7,13 +7,13 @@ title: bot
 
 ::: tip 本页 proto 的共用字段
 
-```protobuf
-// 机器人看板消息
-<!-- @include: @src/full.proto#BotBoardMessage   -->
+机器人看板消息
 
-// 机器人数据
-<!-- @include: @src/full.proto#BotData   -->
-```
+<<< @src/full.proto#BotBoardMessage {protobuf}
+
+机器人数据
+
+<<< @src/full.proto#BotData {protobuf}
 
 :::
 
@@ -282,16 +282,11 @@ POST /v1/bot/bot-info
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#BotInfoRequest-->
-```
+<<< @src/full.proto#BotInfoRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#BotInfoResponse-->
-
-```
+<<< @src/full.proto#BotInfoResponse {protobuf}
 
 ## 获取机器人群聊看板
 
@@ -305,15 +300,11 @@ POST /v1/bot/board
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#BoardRequest-->
-```
+<<< @src/full.proto#BoardRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#BoardResponse-->
-```
+<<< @src/full.proto#BoardResponse {protobuf}
 
 ## 删除用户对机器人的添加
 
@@ -498,15 +489,11 @@ POST /v1/bot/create-bot
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#CreateBotRequest-->
-```
+<<< @src/full.proto#CreateBotRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#CreateBotResponse-->
-```
+<<< @src/full.proto#CreateBotResponse {protobuf}
 
 ## 设置机器人消息订阅接口
 
@@ -983,15 +970,11 @@ POST /v1/bot/follower-list
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#ListFollowerRequest-->
-```
+<<< @src/full.proto#ListFollowerRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#ListFollowerResponse-->
-```
+<<< @src/full.proto#ListFollowerResponse {protobuf}
 
 ## 获取加入群聊列表
 
@@ -1007,12 +990,8 @@ POST /v1/bot/join-group-list
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#JoinGroupListRequest-->
-```
+<<< @src/full.proto#JoinGroupListRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#JoinGroupListResponse-->
-```
+<<< @src/full.proto#JoinGroupListResponse {protobuf}

@@ -208,12 +208,8 @@ POST /v1/group-tag/members
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#TagMemberRequest -->
-```
+<<< @src/full.proto#TagMemberRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMemberResponse -->
-```
+<<< @src/full.proto#ListMemberResponse {protobuf}

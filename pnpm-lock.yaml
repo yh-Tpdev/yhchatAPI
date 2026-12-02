@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@mdit/plugin-snippet':
+        specifier: 2.0.1
+        version: 2.0.1(markdown-it@15.0.3)
       '@vuepress/bundler-vite':
         specifier: 2.0.0-rc.31
         version: 2.0.0-rc.31(@types/node@26.1.1)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.1)(sass-embedded@1.108.2)(sass@1.108.2)(supports-color@8.1.1)(yaml@2.9.0)
@@ -508,6 +511,15 @@ packages:
 
   '@mdit/plugin-plantuml@2.1.0':
     resolution: {integrity: sha512-SEbEiwKt6PHZBw2VpIOf3IYjjoGWfJWvCecjDY6fjBYBaJpjyZF5UD5vxWisZQf/NEqytmx7bQKl2jWbKoHtrA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      markdown-it: ^15.0.3
+    peerDependenciesMeta:
+      markdown-it:
+        optional: true
+
+  '@mdit/plugin-snippet@2.0.1':
+    resolution: {integrity: sha512-dRcsZiuaVCXjqy2EqbI1i+VlgnFYpFxR+1jwZ7fE+laTETbKjOQhvzMtKHVFtvL0OouZ5sV4iLKGfcC0KLktYg==}
     engines: {node: '>=22'}
     peerDependencies:
       markdown-it: ^15.0.3
@@ -3249,6 +3261,13 @@ snapshots:
     dependencies:
       '@mdit/helper': 1.2.1(markdown-it@15.0.3)
       '@mdit/plugin-uml': 2.1.0(markdown-it@15.0.3)
+    optionalDependencies:
+      markdown-it: 15.0.3
+
+  '@mdit/plugin-snippet@2.0.1(markdown-it@15.0.3)':
+    dependencies:
+      '@mdit/helper': 1.2.1(markdown-it@15.0.3)
+      upath: 3.0.8
     optionalDependencies:
       markdown-it: 15.0.3
 

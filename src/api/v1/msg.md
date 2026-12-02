@@ -7,19 +7,21 @@ title: msg
 
 ::: tip 本页 proto 的共用字段
 
-```protobuf
-// 消息内容
-<!-- @include: @src/full.proto#MsgContent  -->
+消息内容
 
-// 发送者信息
-<!-- @include: @src/full.proto#Sender   -->
+<<< @src/full.proto#MsgContent {protobuf}
 
-// 命令信息
-<!-- @include: @src/full.proto#Cmd   -->
+发送者信息
 
-// 标签信息
-<!-- @include: @src/full.proto#Tag   -->
-```
+<<< @src/full.proto#Sender {protobuf}
+
+命令信息
+
+<<< @src/full.proto#Cmd {protobuf}
+
+标签信息
+
+<<< @src/full.proto#Tag {protobuf}
 
 :::
 
@@ -35,9 +37,7 @@ POST /v1/msg/send-message
 
 请求体:  
 
-```protobuf
-<!-- @include: @src/full.proto#SendMsgRequest -->
-```
+<<< @src/full.proto#SendMsgRequest {protobuf}
 
 :::: details 发送消息指引
 
@@ -347,9 +347,7 @@ POST /v1/msg/send-message
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 编辑消息
 
@@ -369,16 +367,13 @@ POST /v1/msg/edit-message
 
 请求体:
 
-```protobuf
-// 懒得改名了,就这样吧
-<!-- @include: @src/full.proto#SendMsgRequest -->
-```
+懒得改名了,就这样吧
+
+<<< @src/full.proto#SendMsgRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 按消息序列列出消息（不包含指定消息）
 
@@ -397,16 +392,13 @@ POST /v1/msg/list-message-by-seq
 
 请求体:
 
-```protobuf
-// 通过消息序列列出消息
-<!-- @include: @src/full.proto#ListMsgBySeqRequest-->
-```
+通过消息序列列出消息
+
+<<< @src/full.proto#ListMsgBySeqRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 列出消息
 
@@ -424,16 +416,12 @@ POST /v1/msg/list-message
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgRequest-->
-```
+<<< @src/full.proto#ListMsgRequest {protobuf}
 
 响应体:  
 列出的是指定消息 ID 前的消息.
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 按消息ID列出消息（包含消息id指定的消息）
 
@@ -455,15 +443,11 @@ POST /v1/msg/list-message-by-mid-seq
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgByMidSeqRequest-->
-```
+<<< @src/full.proto#ListMsgByMidSeqRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 获取信息历史编辑内容
 
@@ -520,15 +504,11 @@ POST /v1/msg/button-report
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#ButtonReportRequest-->
-```
+<<< @src/full.proto#ButtonReportRequest {protobuf}
 
 响应体:  
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 撤回信息
 
@@ -542,15 +522,11 @@ POST /v1/msg/recall-msg
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#RecallMsg -->
-```
+<<< @src/full.proto#RecallMsg {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse-->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 批量撤回消息
 
@@ -564,15 +540,11 @@ POST /v1/msg/recall-msg-batch
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#RecallMsg -->
-```
+<<< @src/full.proto#RecallMsg {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse-->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 文件消息下载记录
 
@@ -648,15 +620,11 @@ POST v1/msg/pic-list-message-by-mid-seq
 
 请求体：
 
-```protobuf
-<!-- @include: @src/full.proto#PicListMsgByMidSeqRequest -->
-```
+<<< @src/full.proto#PicListMsgByMidSeqRequest {protobuf}
 
 响应体：
 
-```protobuf
-<!-- @include: @src/full.proto#ListMsgResponse-->
-```
+<<< @src/full.proto#ListMsgResponse {protobuf}
 
 ## 删除消息
 

@@ -11,6 +11,7 @@
     "docs:update-package": "pnpm dlx vp-update"
   },
   "devDependencies": {
+    "@mdit/plugin-snippet": "2.0.1",
     "@vuepress/bundler-vite": "2.0.0-rc.31",
     "@vuepress/plugin-llms": "2.0.0-rc.142",
     "sass-embedded": "^1.108.2",
