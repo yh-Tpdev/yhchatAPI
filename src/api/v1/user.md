@@ -17,10 +17,9 @@ title: user
 
 ::: tip 本页 proto 的共用字段
 
-```protobuf
-// VIP 状态
-<!-- @include: @src/full.proto#VipStatus  -->
-```
+VIP 状态
+
+<<< @src/full.proto#VipStatus {protobuf}
 
 :::
 
@@ -80,9 +79,7 @@ GET /v1/user/info
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#UserInfo -->
-```
+<<< @src/full.proto#UserInfo {protobuf}
 
 ## 获取用户信息
 
@@ -96,25 +93,25 @@ POST /v1/user/get-user
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#GetUserRequest -->
-```
+<<< @src/full.proto#GetUserRequest {protobuf}
 
 响应体:
 
-```protobuf
-// 勋章信息
-<!-- @include: @src/full.proto#MedalInfo -->
+勋章信息
 
-// 备注信息
-<!-- @include: @src/full.proto#RemarkInfo -->
+<<< @src/full.proto#MedalInfo {protobuf}
 
-// 个人信息
-<!-- @include: @src/full.proto#ProfileInfo -->
+备注信息
 
-// 获取用户响应
-<!-- @include: @src/full.proto#GetUserResponse -->
-```
+<<< @src/full.proto#RemarkInfo {protobuf}
+
+个人信息
+
+<<< @src/full.proto#ProfileInfo {protobuf}
+
+获取用户响应
+
+<<< @src/full.proto#GetUserResponse {protobuf}
 
 ## 获取自身勋章
 
@@ -128,13 +125,13 @@ POST /v1/user/medal
 
 响应体:
 
-```protobuf
-// 获取自身勋章
-<!-- @include: @src/full.proto#GetSelfMedal -->
+获取自身勋章
 
-// 勋章信息
-<!-- @include: @src/full.proto#MedalInfo -->
-```
+<<< @src/full.proto#GetSelfMedal {protobuf}
+
+勋章信息
+
+<<< @src/full.proto#MedalInfo {protobuf}
 
 ## 更改自身名称
 
@@ -148,15 +145,11 @@ POST /v1/user/edit-nickname
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#EditNicknameRequest -->
-```
+<<< @src/full.proto#EditNicknameRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 更改自身头像
 
@@ -170,15 +163,11 @@ POST /v1/user/edit-avatar
 
 请求体:
 
-```protobuf
-<!-- @include: @src/full.proto#EditAvatarRequest -->
-```
+<<< @src/full.proto#EditAvatarRequest {protobuf}
 
 响应体:
 
-```protobuf
-<!-- @include: @src/full.proto#StatusResponse -->
-```
+<<< @src/full.proto#StatusResponse {protobuf}
 
 ## 用户邮箱密码登录
 
@@ -863,10 +852,10 @@ GET v1/user/clients
 
 响应体：
 
-```protobuf
-// 获取在线设备
-<!-- @include: @src/full.proto#ClientsResponse -->
+获取在线设备
 
-// 在线设备信息
-<!-- @include: @src/full.proto#ClientsInfo -->
-```
+<<< @src/full.proto#ClientsResponse {protobuf}
+
+在线设备信息
+
+<<< @src/full.proto#ClientsInfo {protobuf}

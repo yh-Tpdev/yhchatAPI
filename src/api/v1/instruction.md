@@ -179,12 +179,8 @@ POST /v1/instruction/list
 
 请求体
 
-```protobuf
-<!-- @include: @src/full.proto#GetBotInstructionRequest -->
-```
+<<< @src/full.proto#GetBotInstructionRequest {protobuf}
 
 响应体
 
-```protobuf
-<!-- @include: @src/full.proto#GetBotInstructionResponse -->
-```
+<<< @src/full.proto#GetBotInstructionResponse {protobuf}
