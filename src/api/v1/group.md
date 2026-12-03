@@ -601,7 +601,7 @@ POST /v1/group/edit-group
 
 响应体
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 获取群机器人列表
 
@@ -836,7 +836,7 @@ POST /v1/group/dismiss-group
 
 响应数据
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 获取语音房间列表
 

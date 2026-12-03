@@ -32,15 +32,23 @@ chat_type 聊天对象的类型: 1-用户, 2-群组, 3-机器人
 
 <<< @src/full.proto#ChatType {protobuf}
 
-content_type 信息类型: 1-文本，2-图片，3-markdown，4-文件，5-表单，6-文章，7-表情，8-html，11-语音，13-语音通话, 14-A2UI,对应 proto enum 如下,后续不会单独列出
+content_type 信息类型: 1-文本，2-图片，3-markdown，4-文件，5-表单，6-文章，7-表情，8-html，9-tip，10-视频，11-语音，12-视频通话，13-语音通话，14-A2UI，对应 proto enum 如下，后续不会单独列出
 
 正常消息的
 
 <<< @src/full.proto#ContentType {protobuf}
 
-纯文本的
+Bot 看板内容类型
 
-<<< @src/full.proto#ContentTypeTextOnly {protobuf}
+<<< @src/full.proto#BotBoardContentType {protobuf}
+
+发送者类型
+
+<<< @src/full.proto#SenderType {protobuf}
+
+状态码
+
+<<< @src/full.proto#CodeStatus {protobuf}
 
 **请求类型一定要正确不然后端会直接返回 404!**
 
