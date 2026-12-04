@@ -8,7 +8,7 @@ url: /api/v1/msg.md
 
 消息内容
 
-<<< @src/full.proto#MsgContent {protobuf}
+<<< @src/full.proto#Content {protobuf}
 
 发送者信息
 
@@ -16,11 +16,15 @@ url: /api/v1/msg.md
 
 命令信息
 
-<<< @src/full.proto#Cmd {protobuf}
+<<< @src/full.proto#Instruction1 {protobuf}
 
 标签信息
 
-<<< @src/full.proto#Tag {protobuf}
+<<< @src/full.proto#TagGroup {protobuf}
+
+媒体信息
+
+<<< @src/full.proto#MediaInfo {protobuf}
 
 :::
 
@@ -36,7 +40,7 @@ POST /v1/msg/send-message
 
 请求体:
 
-<<< @src/full.proto#SendMsgRequest {protobuf}
+<<< @src/full.proto#MsgSendRequest {protobuf}
 
 :::: details 发送消息指引
 
@@ -53,13 +57,51 @@ POST /v1/msg/send-message
 
 可选:
 
-* `msg_content.mentioned_id`
-* `msg_content.buttons` # 部分消息填写此项会非常生草
-* `quote_msg_id` # 服务端会自动忽略无效的 `msg_id`,部分消息不支持
-* `msg_content.quote_msg_text` # 可以自定义,服务端不校验,格式: `用户名: 消息内容`
-* `msg_content.quote_image_name` # 填写图片 URL(例如说 test.jpg)
-* `msg_content.quote_video_url` # 填写引用视频 URL,示例同上
-* `command_id`
+* `content.at`
+* `content.buttons` # 按钮 JSON 字符串，详见下方「按钮 JSON 结构」说明（部分消息填写此项会非常生草）
+* `parent_id` # 服务端会自动忽略无效的 `msg_id`,部分消息不支持
+* `content.parent` # 可以自定义,服务端不校验,格式: `用户名: 消息内容`
+* `content.parent_img_name` # 填写图片 URL(例如说 test.jpg)
+* `content.parent_video_url` # 填写引用视频 URL,示例同上
+* `instruction_id`
+
+#### 按钮 JSON 结构（`content.buttons`）
+
+`content.buttons` 为 JSON 字符串，数组元素可以是**单个按钮对象**，也可以是**按钮对象数组（一行多个按钮）**，实际收到的结构可能是 `[{...}]`、`[[{...}]]` 或两者混合：
+
+```json
+[
+  {
+    "text": "打开链接",
+    "actionType": 1,
+    "url": "https://example.com"
+  },
+  [
+    {
+      "text": "复制内容",
+      "actionType": 2,
+      "value": "copy-text"
+    },
+    {
+      "text": "点击汇报",
+      "actionType": 3,
+      "value": "report-value"
+    }
+  ]
+]
+```
+
+* `text`：按钮显示文本
+* `actionType`：按钮动作类型
+  * `1`：跳转链接（配合 `url`）
+  * `2`：复制文本（配合 `value`）
+  * `3`：点击汇报（配合 `value`，点击后调用 `POST /v1/msg/button-report` 上报）
+* `url`：`actionType = 1` 时跳转的链接
+* `value`：`actionType = 2` 或 `3` 时的复制内容或上报值
+
+::: warning 客户端实现注意事项
+因为发送消息时可以随便写 buttons 字段，因此客户端解析 `content.buttons` 时**必须**支持解析单层对象与嵌套数组混合的结构（如 `[{...}]`、`[[{...}]]`、`[{...}, [{...}]]`），并支持屏蔽/忽略无效或错误结构（非合法 JSON、非数组、缺失必要字段或字段类型错误等），不要因为错误的结构导致炸解析。
+:::
 
 ::: tabs
 @tab:active 文本类消息
@@ -67,33 +109,33 @@ POST /v1/msg/send-message
 此处文本类消息指 `普通文本`,`html 消息`,`markdown 消息`.
 必填:
 
-* `msg_content.text`
+* `content.text`
 
 @tab 图片消息
 
 必填:
 
-* `msg_content.image_url`
+* `content.image_url`
 
 @tab 文件消息
 
 必填:
 
-* `msg_content.file_key` # 直接填文件 URL,例如 123.bin
-* `msg_content.file_size` # 文件大小,服务端不校验,建议如实填写
+* `content.file_url` # 直接填文件 URL,例如 123.bin
+* `content.file_size` # 文件大小,服务端不校验,建议如实填写
 
 @tab 视频消息
 
 必填:
 
-* `msg_content.video` # 直接填视频 URL,例如 123.mp4
+* `content.video_url` # 直接填视频 URL,例如 123.mp4
 
 @tab 语音消息
 
 必填:
 
-* `msg_content.audio` # 语音文件 URL(例如说 test.m4a)
-* `msg_content.audio_time` # 语音时长,服务端不校验,建议按照实际填写
+* `content.audio_url` # 语音文件 URL(例如说 test.m4a)
+* `content.audio_duration` # 语音时长,服务端不校验,建议按照实际填写
 
 注: 服务端会忽略引用消息相关的参数.
 
@@ -101,16 +143,16 @@ POST /v1/msg/send-message
 
 必填:
 
-* `msg_content.image`
-* `msg_content.expression_id` # 注意 proto 中此项为 str 类型,服务端不校验,建议如实填写否则会导致无法添加/添加表情和图片不一致等问题
+* `content.image_name`
+* `content.expression_id` # 注意 proto 中此项为 str 类型,服务端不校验,建议如实填写否则会导致无法添加/添加表情和图片不一致等问题
 
 @tab 表情包表情
 
 必填:
 
-* `msg_content.image`
-* `msg_content.sticker_item_id` # 表情 ID,服务端不校验,建议如实填写,否则会出现不一致/无法添加等问题
-* `msg_content.sticker_pack_id` # 表情包 ID,服务端不校验,建议如实填写否则会出现不一致/无法预览等问题
+* `content.image_name`
+* `content.sticker_id` # 表情 ID,服务端不校验,建议如实填写,否则会出现不一致/无法添加等问题
+* `content.sticker_pack_id` # 表情包 ID,服务端不校验,建议如实填写否则会出现不一致/无法预览等问题
 
 @tab 文章消息
 
@@ -120,7 +162,7 @@ POST /v1/msg/send-message
 
 必填:
 
-* `msg_content.form` # 具体内容自己抓包看吧
+* `content.form_json` # 具体内容自己抓包看吧
 
 ## 表单消息发送小指引
 
@@ -346,7 +388,7 @@ POST /v1/msg/send-message
 
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#MsgSendResponse {protobuf}
 
 ## 编辑消息
 
@@ -368,11 +410,11 @@ POST /v1/msg/edit-message
 
 懒得改名了,就这样吧
 
-<<< @src/full.proto#SendMsgRequest {protobuf}
+<<< @src/full.proto#MsgSendRequest {protobuf}
 
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 按消息序列列出消息（不包含指定消息）
 
@@ -491,9 +533,15 @@ POST /v1/msg/list-message-edit-record
 }
 ```
 
-## 发送按钮点击事件
+## 发送按钮点击事件（按钮上报）
 
 POST /v1/msg/button-report
+
+点击消息中 `actionType = 3` 的按钮时调用此接口向服务端上报按钮点击事件，服务端会将事件转发给对应的机器人。
+
+::: tip
+注意到 `msg_id` 和 `value` 随便写 Bot 端也能收到上报。
+:::
 
 请求头:
 
@@ -505,9 +553,18 @@ POST /v1/msg/button-report
 
 <<< @src/full.proto#ButtonReportRequest {protobuf}
 
+| 字段        | 类型          | 说明                                                   |
+| ----------- | ------------- | ------------------------------------------------------ |
+| `header`    | RequestHeader | 请求头（可不填）                                       |
+| `msg_id`    | string        | 按钮所属消息的 ID                                      |
+| `chat_type` | ChatType      | 会话类型（`1`-用户，`2`-群聊，`3`-机器人）             |
+| `chat_id`   | string        | 会话 ID（群聊填群 ID，私聊机器人填机器人 ID）          |
+| `sender_id` | string        | 按钮所属消息的发送者 ID（机器人 ID）                   |
+| `value`     | string        | 被点击按钮的 `value`                                   |
+
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 撤回信息
 
@@ -525,7 +582,7 @@ POST /v1/msg/recall-msg
 
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 批量撤回消息
 
@@ -543,7 +600,7 @@ POST /v1/msg/recall-msg-batch
 
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 文件消息下载记录
 

@@ -7,17 +7,17 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 如果登录失败或未登录直接发送数据，会返回"数据不合法"或其二进制格式或无任何响应。
 
-本教程中未特别说明情况下 proto 的 WsInfo 均为以下部分:
+本教程中未特别说明情况下 proto 的 `WSHeader` 均为以下部分:
 
-<<< @src/full.proto#WsInfo {protobuf}
+<<< @src/full.proto#WSHeader {protobuf}
 
 ::: warning
 请先在 proto 文件中添加 `import "google/protobuf/any.proto";` 以支持 Any 类型.\
 此处使用的是 Protobuf 的 Wrapper,解析时请务必注意!Wrapper 结构如下:
 
-<<< @src/full.proto#WsWrapper {protobuf}
+<<< @src/full.proto#WSMessage {protobuf}
 
-下述 ws 的 proto 结构均为均为不带 Wrapper 的结构.
+下述 ws 的 proto 结构均为不带 Wrapper 的结构.
 
 :::
 
@@ -25,7 +25,7 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 命令
 
-<<< @src/full.proto#Cmd {protobuf}
+<<< @src/full.proto#Instruction1 {protobuf}
 
 内容类型
 
@@ -33,11 +33,11 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 消息内容
 
-<<< @src/full.proto#MsgContent {protobuf}
+<<< @src/full.proto#Content {protobuf}
 
-仅文本的消息内容类型
+Bot 看板内容类型
 
-<<< @src/full.proto#ContentTypeTextOnly {protobuf}
+<<< @src/full.proto#BotBoardContentType {protobuf}
 
 :::
 
@@ -114,6 +114,10 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 
 <<< @src/full.proto#PushMessage {protobuf}
 
+::: warning 客户端实现注意事项
+因为发送消息时可以随便写 buttons 字段，因此客户端解析 `content.buttons` 时**必须**支持解析单层对象与嵌套数组混合的结构（如 `[{...}]`、`[[{...}]]`、`[{...}, [{...}]]`），并支持屏蔽/忽略无效或错误结构（非合法 JSON、非数组、缺失必要字段或字段类型错误等），不要因为错误的结构导致炸解析。
+:::
+
 ## 编辑消息接收
 
 !!和推送消息可以共用.!!
@@ -135,20 +139,24 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 ## 流式消息
 
 ::: tip
-流式消息第一个推送是 push\_message,后续才是 stream\_message,需要将 content 里面的内容追加到消息内容后面.
+流式消息第一个推送是 `push_message`,后续才是 `stream_message`,需要将 `text` 里面的内容追加到消息内容后面.
 :::
 
 返回数据
 
 <<< @src/full.proto#StreamMessage {protobuf}
 
-## 用户挂断语音
+## 语音/音视频事件推送
+
+对应 cmd: `live_*`（例如 `live_video_user_hang_up`）
 
 返回数据
 
 <<< @src/full.proto#LiveMessage {protobuf}
 
 ## 机器人看板更新推送
+
+对应 cmd: `bot_board_message`、`bot_board_message_dismiss`
 
 返回数据
 
@@ -161,3 +169,35 @@ url: /api/wss/chat-ws-go.jwzhd.com.md
 返回数据
 
 <<< @src/full.proto#PushMessage {protobuf}
+
+## 文件发送/私聊语音
+
+对应 cmd: `file_send_message`
+
+返回数据
+
+<<< @src/full.proto#FileSend {protobuf}
+
+## 风险警告
+
+对应 cmd: `risk_warning`
+
+返回数据
+
+<<< @src/full.proto#RiskWarningMessage {protobuf}
+
+## 群语音邀请
+
+对应 cmd: `group_live_invite_add`
+
+返回数据
+
+<<< @src/full.proto#LiveInviteMessage {protobuf}
+
+## 通用消息
+
+对应 cmd: `new`、`bye`、`offer`、`answer`、`candidate`、`leave`、`keepalive`
+
+返回数据
+
+<<< @src/full.proto#CommonMessage {protobuf}

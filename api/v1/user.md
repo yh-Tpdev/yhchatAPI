@@ -148,7 +148,7 @@ POST /v1/user/edit-nickname
 
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 更改自身头像
 
@@ -166,7 +166,7 @@ POST /v1/user/edit-avatar
 
 响应体:
 
-<<< @src/full.proto#StatusResponse {protobuf}
+<<< @src/full.proto#CommonResponse {protobuf}
 
 ## 用户邮箱密码登录
 
