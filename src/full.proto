@@ -13,40 +13,33 @@ import "google/protobuf/any.proto";
 // 会话类型
 // #region ChatType
 enum ChatType {
-  unknown1 = 0;
-  user = 1;
-  group = 2;
-  bot = 3;
+  CT_UNKNOWN = 0;
+  CT_P2P = 1;
+  CT_GROUP = 2;
+  CT_BOT = 3;
 }
 // #endregion ChatType
 
 // 内容类型
 // #region ContentType
 enum ContentType {
-  unknown2 = 0;
-  text = 1;
-  image = 2;
-  markdown = 3;
-  file = 4;
-  form = 5; // 表单
-  sticker = 7; // 表情
-  html = 8;
-  tip = 9; // 就是设置管理员/上传群文件的那个 tip
-  audio = 11; // 语音
-  call = 13; // 语音电话
-  a2ui = 14;
+  CONTENT_TYPE_UNKNOWN = 0;
+  CONTENT_TYPE_TEXT = 1;
+  CONTENT_TYPE_IMAGE = 2;
+  CONTENT_TYPE_MARKDOWN = 3;
+  CONTENT_TYPE_FILE = 4;
+  CONTENT_TYPE_FORM = 5; // 表单
+  CONTENT_TYPE_POST = 6;
+  CONTENT_TYPE_EXPRESSION = 7; // 表情
+  CONTENT_TYPE_HTML = 8;
+  CONTENT_TYPE_TIP = 9; // 就是设置管理员/上传群文件的那个 tip
+  CONTENT_TYPE_VIDEO = 10;
+  CONTENT_TYPE_AUDIO = 11; // 语音
+  CONTENT_TYPE_LIVE_VIDEO = 12;
+  CONTENT_TYPE_LIVE_AUDIO = 13; // 语音电话
+  CONTENT_TYPE_A2UI = 14;
 }
 // #endregion ContentType
-
-// 纯文本的内容类型
-// #region ContentTypeTextOnly
-enum ContentTypeTextOnly {
-  TEXT_UNSPECIFIED = 0;
-  TEXT_text = 1;
-  TEXT_markdown = 2;
-  TEXT_html = 3;
-}
-// #endregion ContentTypeTextOnly
 
 // VIP 状态
 // #region VipStatus
@@ -56,16 +49,67 @@ enum VipStatus {
   VIP_STATUS_EXPIRED = 2; // 开通且已过期
 }
 // #endregion VipStatus
+
+// 状态码
+// #region CodeStatus
+enum CodeStatus {
+  CS_UNKNOWN = 0;
+  CS_SUCCESS = 1;
+  CS_NOT_LOGIN = 2;
+  CS_NO_PERMISSION = 3;
+  CS_NETWORK_ERROR = 4;
+  CS_PARAMS_ERROR = 1100;
+  CS_BOT_NOT_FOUND = 4401;
+  CS_USER_NOT_FOUND = 4402;
+  CS_GROUP_NOT_FOUND = 4403;
+  CS_NOT_FRIENDS = 4404;
+  CS_INTERNAL_ERROR = 5500;
+  CS_CHAT_BAN = 7100;
+  CS_USER_BAN = 7200;
+  CS_MESSAGE_NOT_FOUND = 8100;
+}
+// #endregion CodeStatus
+
+// Bot 看板内容类型
+// #region BotBoardContentType
+enum BotBoardContentType {
+  BOT_BOARD_CONTENT_TYPE_UNKNOWN = 0;
+  BOT_BOARD_CONTENT_TYPE_TEXT = 1;
+  BOT_BOARD_CONTENT_TYPE_MARKDOWN = 2;
+  BOT_BOARD_CONTENT_TYPE_HTML = 3;
+  BOT_BOARD_CONTENT_TYPE_CUSTOM = 4;
+  BOT_BOARD_CONTENT_TYPE_OTHER = 9;
+}
+// #endregion BotBoardContentType
+
+// 发送者类型
+// #region SenderType
+enum SenderType {
+  SENDER_TYPE_UNKNOWN = 0;
+  SENDER_TYPE_USER = 1;
+  SENDER_TYPE_SYSTEM = 2;
+  SENDER_TYPE_BOT = 3;
+}
+// #endregion SenderType
+
 // 枚举结束
 
-// 响应状态
-// #region Status
-message Status {
-  int64 request_id = 1;
-  int32 code = 2;
-  string msg = 3;
+// 响应头
+// #region ResponseHeader
+message ResponseHeader {
+  int64 track_id = 1;
+  CodeStatus code = 2;
+  string message = 3;
 }
-// #endregion Status
+// #endregion ResponseHeader
+
+// 请求头（没用）
+// #region RequestHeader
+message RequestHeader {
+  int64 req_id = 1;
+  int64 user_id = 2;
+}
+// #endregion RequestHeader
 
 // 勋章信息
 // #region MedalInfo
@@ -99,68 +143,75 @@ message ProfileInfo {
 // #endregion ProfileInfo
 
 // 通用状态响应
-// #region StatusResponse
-message StatusResponse {
-  Status status = 1;
+// #region CommonResponse
+message CommonResponse {
+  ResponseHeader header = 1;
 }
-// #endregion StatusResponse
+// #endregion CommonResponse
 
 // 消息内容
-// #region MsgContent
-message MsgContent {
+// #region Content
+message Content {
   string text = 1; // 信息文本
   string buttons = 2; // 按钮
   string image_url = 3; // 图片 URL
   string file_name = 4; // 欲发送文件名称
   string file_url = 5; // 欲发送文件 URL
-  repeated string mentioned_id = 6; // @对象 ID ,可以填写多个
-  string form = 7; // 表单消息
-  string quote_msg_text = 8; // 引用信息文本
-  string image = 9; // 欲发送图片 key/url(expression/abcdef.jpg)
+  repeated string at = 6; // @对象 ID ,可以填写多个
+  string form_json = 7; // 表单消息
+  string parent = 8; // 引用信息文本
+  string image_name = 9; // 欲发送图片 key/url(expression/abcdef.jpg)
   string post_id = 10; // 文章ID
   string post_title = 11; // 文章标题
   string post_content = 12; // 文章内容
   string post_content_type = 13; // 文章类型: 1-文本,2-Markdown
+  repeated string post_image_url = 14; // 文章图片
   string expression_id = 15; // 个人表情ID(不知道为啥为STR)
-  string quote_image_url = 16; // 引用图片直链,https://...
-  string quote_image_name = 17; // 引用图片文件名称
+  string parent_img_url = 16; // 引用图片直链,https://...
+  string parent_img_name = 17; // 引用图片文件名称
   int64 file_size = 18; // 欲发送文件大小
   string video_url = 19; // 欲发送视频 key/url(123.mp4),也是视频 URL
-  int32 video_time = 20; // 视频时长
+  int64 video_duration = 20; // 视频时长
   string audio_url = 21; // 语音 key/url(123.m4a)
-  int32 audio_time = 22; // 语音时长(单位秒)
-  string quote_video_url = 23; // 引用视频直链,https://...
-  int32 quote_video_time = 24; // 引用视频时长
-  int64 sticker_item_id = 25; // 表情 ID
+  int64 audio_duration = 22; // 语音时长(单位秒)
+  string parent_video_url = 23; // 引用视频直链,https://...
+  int64 parent_video_duration = 24; // 引用视频时长
+  int64 sticker_id = 25; // 表情 ID
   int64 sticker_pack_id = 26; // 表情包 ID
-  string room_name = 29; // 语音房间发送显示信息的文本
-  string call_status_text = 32; // 语音通话状态文字
-  int32 width = 33; // 图片的宽度
-  int32 height = 34; // 图片的高度
+  string live_join_token = 27;
+  repeated string live_invite_user_ids = 28;
+  string live_type = 29; // 语音房间发送显示信息的文本
+  int64 live_duration = 30;
+  int64 live_status = 31;
+  string live_status_text = 32; // 语音通话状态文字
+  int64 image_width = 33; // 图片的宽度
+  int64 image_height = 34; // 图片的高度
+  string menu = 35;
+  string llm_params = 36;
   string tip = 37; // 提示信息
 }
-// #endregion MsgContent
+// #endregion Content
 
 // 标签
-// #region Tag
-message Tag {
-  uint64 id = 1; // 标签 ID
+// #region TagGroup
+message TagGroup {
+  int64 id = 1; // 标签 ID
   string group_id = 2; // 标签所属群聊 ID
-  string text = 3;
+  string tag = 3;
   string color = 4;
 }
-// #endregion Tag
+// #endregion TagGroup
 
 // 看板数据
 // #region BotBoardMessage
-message BotBoardMessage { // 如果要是 WS 的话对应 cmd 为 bot_board_message
+message BotBoardMessage { // 如果要是 WS 的话对应 cmd 为 bot_board_message, bot_board_message_dismiss
   string bot_id = 1; // 机器人 ID
   string chat_id = 2; // 对象 ID
   ChatType chat_type = 3; // 对象类别
   string content = 4; // 看板内容
-  ContentTypeTextOnly content_type = 5; // 看板内容类别
-  int64 last_update_timestamp = 6; // 最后更新时间戳
-  string bot_name = 7; // 设置看板机器人名称
+  BotBoardContentType content_type = 5; // 看板内容类别
+  int64 send_time = 6; // 最后更新时间戳
+  string bot_nickname = 7; // 设置看板机器人名称
 }
 // #endregion BotBoardMessage
 
@@ -224,7 +275,7 @@ message GroupData {
   bool recommandation = 24; // 是否加入群推荐
   bool is_gag = 25; // 是否被禁言
   repeated string tag_old = 26; // 标签(旧版)
-  repeated Tag tag = 27;
+  repeated TagGroup tag = 27;
   string my_group_nickname = 28; // 我的群昵称
   string group_code = 29; // 群口令
   bool hide_group_members = 30; // 隐藏群成员（开启时为 1）
@@ -238,24 +289,25 @@ message GroupData {
 // Sender 发送者信息
 // #region Sender
 message Sender {
-  string chat_id = 1; // 发送者 ID
-  ChatType chat_type = 2; // 发送者类型
-  string name = 3; // 发送者名称
-  string avatar_url = 4; // 头像 URL
-  bool is_vip = 5; // 是否为 VIP
-  repeated string tag_old = 6; // 标签(旧版显示)
-  repeated Tag tag = 7; // 标签
+  string sender_id = 1; // 发送者 ID
+  SenderType sender_type = 2; // 发送者类型
+  string sender_nickname = 3; // 发送者名称
+  string sender_avatar_url = 4; // 头像 URL
+  int64 is_vip = 5; // 是否为 VIP
+  repeated string tags = 6; // 标签(旧版显示)
+  repeated TagGroup tag_groups = 7; // 标签
 }
 // #endregion Sender
 
 // 命令内容
-// #region Cmd
-message Cmd {
-  uint64 cmd_id = 1; // 指令 ID
+// #region Instruction1
+message Instruction1 {
+  int64 id = 1; // 指令 ID
   string name = 2; // 指令名
-  int32 type = 4; // 指令类型（1-普通指令, 2-直发指令, 5-自定义输入指令）
+  string desc = 3;
+  int32 instruction_type = 4; // 指令类型（1-普通指令, 2-直发指令, 5-自定义输入指令）
 }
-// #endregion Cmd
+// #endregion Instruction1
 
 // 这里不会有 WS 的共用内容
 
@@ -266,7 +318,7 @@ message Cmd {
 // 获取用户自身信息
 // #region UserInfo
 message UserInfo {
-  Status status = 1;
+  ResponseHeader header = 1;
   message Data {
     string id = 1; // 用户 ID
     string name = 2; // 用户名
@@ -299,7 +351,7 @@ message GetUserResponse {
      4402 该用户不存在
      7100 因违反相关规定，该用户被封禁
   */
-  Status status = 1;
+  ResponseHeader header = 1;
   Data data = 2; // 数据
   message Data {
     string id = 1; // 用户 id
@@ -330,7 +382,7 @@ message GetUserResponse {
 // 获取自身勋章
 // #region GetSelfMedal
 message GetSelfMedal {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated MedalInfo medal = 2; // 勋章信息
 }
 // #endregion GetSelfMedal
@@ -352,48 +404,63 @@ message EditAvatarRequest {
 // 在线设备
 // #region ClientsResponse
 message ClientsResponse {
-    Status status = 1;           // 响应状态
-    repeated ClientsInfo devices = 2; // 设备列表（多个）
+  ResponseHeader header = 1; // 响应状态
+  repeated ClientsInfo devices = 2; // 设备列表（多个）
 }
 // #endregion ClientsResponse
 
 // 在线设备列表
 // #region ClientsInfo
-message ClientsInfo  {
-    string user_id = 1;          // 用户id
-    string platform = 3;         // "android"/"windows"/"Web"
-    string device_id = 4;        // 设备ID
-    int64 login_timestamp = 5;   // 上线时间戳
+message ClientsInfo {
+  string user_id = 1; // 用户id
+  string platform = 3; // "android"/"windows"/"Web"
+  string device_id = 4; // 设备ID
+  int64 login_timestamp = 5; // 上线时间戳
 }
 // #endregion ClientsInfo
 
 // Msg 相关
 
 // 发送消息
-// #region SendMsgRequest
-message SendMsgRequest {
+// #region MsgSendRequest
+message MsgSendRequest {
+  RequestHeader header = 1;
   string msg_id = 2; // 信息 ID
   string chat_id = 3; // 欲发送到的信息对象
   ChatType chat_type = 4; // 欲发送到的信息对象的类别
-  MsgContent content = 5; // 消息内容
+  Content content = 5; // 消息内容
   ContentType content_type = 6; // 消息类别
-  int64 command_id = 7; // 所使用命令 ID
-  string quote_msg_id = 8; // 引用信息 ID
-  // Media media = 9; // 其实没啥用,不要看这个!!!!!
-  // message Media { // 在 media 发送对象为，图片/音频/视频
-  //   string file_key = 1; // 发送对象 key (就是上传后七牛对象存储给你返回的 file_key)
-  //   string file_hash = 2; // 发送对象上传返回哈希
-  //   string file_type = 3; // 发送对象类别，image/jpeg-图片，video/mp4-音频
-  //   int64 image_height = 5; // 图片高度
-  //   int64 image_width = 6; // 图片宽度
-  //   int64 file_size = 7; // 发送对象大小
-  //   string file_key2 = 8; // 发送对象key,和1一样,据说不写会报错
-  //   string file_suffix = 9; // 发送对象后缀名
-  // }
+  int64 instruction_id = 7; // 所使用命令 ID
+  string parent_id = 8; // 引用信息 ID
+  MediaInfo media_info = 9; // 其实没啥用,不要看这个!!!!!
 }
-// #endregion SendMsgRequest
+// #endregion MsgSendRequest
 
-// 编辑消息的 Proto 可以和 SendMsg 共用,这里不写了
+// 媒体
+// #region MediaInfo
+message MediaInfo { // 在 media 发送对象为，图片/音频/视频
+  string file_name = 1; // 发送对象 key (就是上传后七牛对象存储给你返回的 file_key)
+  string etag = 2; // 发送对象上传返回哈希
+  string mime_type = 3; // 发送对象类别，image/jpeg-图片，video/mp4-音频
+  int64 type = 4;
+  int64 height = 5; // 图片高度
+  int64 width = 6; // 图片宽度
+  int64 size = 7; // 发送对象大小
+  string storage_location = 8; // 发送对象key,和1一样,据说不写会报错
+  string extension_str = 9; // 发送对象后缀名
+}
+// #endregion MediaInfo
+
+// 发送消息响应
+// #region MsgSendResponse
+message MsgSendResponse {
+  ResponseHeader header = 1;
+  int64 sequence = 2;
+  string live_join_token = 3;
+}
+// #endregion MsgSendResponse
+
+// 编辑消息的 Proto 可以和 MsgSendRequest 共用,这里不写了
 
 // 通过消息序列列出消息
 // #region ListMsgBySeqRequest
@@ -406,7 +473,7 @@ message ListMsgBySeqRequest {
 
 // #region ListMsgResponse
 message ListMsgResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated MsgData data = 2; // 消息数据
   int32 total = 3; // 消息数
 
@@ -415,9 +482,9 @@ message ListMsgResponse {
     Sender sender = 2;
     string direction = 3; // 消息位置: 左边 left/右边 right
     ContentType content_type = 4;
-    MsgContent content = 5;
+    Content content = 5;
     uint64 send_timestamp_ms = 6; // 时间戳(毫秒)
-    Cmd cmd = 7; // 指令
+    Instruction1 cmd = 7; // 指令
     uint64 recall_timestamp = 8; // 消息撤回时间
     string quote_msg_id = 9; // 引用消息 ID
     uint64 msg_seq = 10;
@@ -450,12 +517,13 @@ message ListMsgByMidSeqRequest {
 
 // 按钮事件回调消息
 // #region ButtonReportRequest
-message ButtonReportRequest {
+message ButtonReportRequest { // msg_id 和 value 瞎写 bot 方也能收到
+  RequestHeader header = 1;
   string msg_id = 2; // 消息 ID
   ChatType chat_type = 3; // 对象类型
   string chat_id = 4; // 对象 ID
-  string user_id = 5; // 按钮事件发送者 ID
-  string button_value = 6; // 欲点击按钮的值
+  string sender_id = 5; // 按钮事件发送者 ID
+  string value = 6; // 欲点击按钮的 value
 }
 // #endregion ButtonReportRequest
 
@@ -490,7 +558,7 @@ message BotInfoRequest {
 // 获取机器人信息返回信息
 // #region BotInfoResponse
 message BotInfoResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   BotData data = 2;
 }
 // #endregion BotInfoResponse
@@ -506,7 +574,7 @@ message BoardRequest {
 // 获取看板返回
 // #region BoardResponse
 message BoardResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   BotBoardMessage data = 2;
 }
 // #endregion BoardResponse
@@ -523,7 +591,7 @@ message CreateBotRequest {
 
 // #region CreateBotResponse
 message CreateBotResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   BotData data = 2;
 }
 // #endregion CreateBotResponse
@@ -544,7 +612,7 @@ message ListFollowerRequest {
 
 // #region ListFollowerResponse
 message ListFollowerResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated User user = 2;
   int32 totol = 3; // 总数
 
@@ -573,7 +641,7 @@ message JoinGroupListRequest {
 
 // #region JoinGroupListResponse
 message JoinGroupListResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated Group group = 2;
   int32 total = 3; // 总数
 
@@ -597,7 +665,7 @@ message ConversationListRequest {
 // 列出对话
 // #region ConversationListResponse
 message ConversationListResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated Data data = 2;
   int32 total = 3; // 列表中对话的数量
   string md5 = 4; // 对话列表的 md5
@@ -642,7 +710,7 @@ message AddressBookListRequest {
 // 聊天对话列表
 // #region AddressBookListResponse
 message AddressBookListResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated Data data = 2;
   string md5 = 3;
 
@@ -669,7 +737,7 @@ message AddressBookListResponse {
 // 申请/邀请列表
 // #region RequestListResponse
 message RequestListResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   message Request {
     string receiver_name = 1; // 接收者名称
     string receiver_avatar = 2; // 接收者头像
@@ -723,7 +791,7 @@ message GroupInfoRequest {
 
 // #region GroupInfoResponse
 message GroupInfoResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   GroupData data = 2;
   repeated BotData bot = 3;
 }
@@ -746,7 +814,7 @@ message ListMemberRequest {
 
 // #region ListMemberResponse
 message ListMemberResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated User user = 2;
   message User {
     string group_id = 1;
@@ -792,7 +860,7 @@ message BotListRequest {
 // 获取群机器人列表
 // #region BotListResponse
 message BotListResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   repeated BotData bot = 2;
 
   repeated InstructionData instruction = 3;
@@ -836,7 +904,7 @@ message InfoAddFriendRequest {
 
 // #region InfoAddFriendResponse
 message InfoAddFriendResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   GroupData data = 2;
 }
 // #endregion InfoAddFriendResponse
@@ -852,7 +920,7 @@ message CreateGroupRequest {
 
 // #region CreateGroupResponse
 message CreateGroupResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   string group_id = 2; // 新群聊 ID
 }
 // #endregion CreateGroupResponse
@@ -874,7 +942,7 @@ message GetBotInstructionRequest {
 
 // #region GetBotInstructionResponse
 message GetBotInstructionResponse {
-  Status status = 1;
+  ResponseHeader header = 1;
   Data data = 2;
   message Data {
     uint64 command_id = 1; // 指令 id
@@ -891,29 +959,29 @@ message GetBotInstructionResponse {
 
 // chat-ws-go 共用区
 
-// WsInfo
-// #region WsInfo
-message WsInfo {
-  string seq = 1; // 请求标识码,可以不管
+// WSHeader
+// #region WSHeader
+message WSHeader {
+  string req_id = 1; // 请求标识码,可以不管
   string cmd = 2; // 操作类型
 }
-// #endregion WsInfo
+// #endregion WSHeader
 
-// WsWrapper
+// WSMessage
 // 这里是 Ws 消息的外层
-// #region WsWrapper
-message WsWrapper {
-  WsInfo info = 1;
+// #region WSMessage
+message WSMessage {
+  WSHeader header = 1;
   google.protobuf.Any data = 2; // Any
 }
-// #endregion WsWrapper
+// #endregion WSMessage
 
 // chat-ws-go 共用区结束
 
 // 心跳包响应
 // #region HeartbeatAckResponse
 message HeartbeatAckResponse {
-  WsInfo info = 1; // 响应数据,info.cmd = heartbeat_ack
+  WSHeader header = 1; // 响应数据,info.cmd = heartbeat_ack
 }
 // #endregion HeartbeatAckResponse
 
@@ -934,27 +1002,29 @@ message MsgInput { // 对应的 cmd: draft_input
    blocked_message
 */
 message PushMessage {
-  // blocked_message 只有 1,3,4 字段
+  // edit_message 客户端处理时使用字段: 1,4,6,7 字段
+  // blocked_message 客户端处理时使用字段: 1,4 字段
   string msg_id = 1;
-  Sender sender = 2; // 发送者信息,编辑消息无此项
+  Sender sender = 2; // 发送者信息
   string recv_id = 3; // 接收者 ID,不知道为啥到编辑这里就和 4 一样了
   string chat_id = 4; // 会话 ID
-  ChatType chat_type = 5; // 会话类型,编辑消息无此项
-  MsgContent content = 6; // 消息内容,注意编辑消息的会话内容和发送消息可以共用但是编辑消息有缺失
+  ChatType chat_type = 5; // 会话类型
+  Content content = 6; // 消息内容,注意编辑消息的会话内容和发送消息可以共用但是编辑消息有缺失
   ContentType content_type = 7;
-  uint64 timestamp = 8; // 时间戳(毫秒),编辑消息无此项
-  Cmd cmd = 9; // 指令,编辑消息无此项(客户端限制不让编辑指令消息)
-  uint64 delete_timestamp = 10; // 撤回消息时间,和8差别不大,编辑消息无此项
-  string quote_msg_id = 11; // 引用消息ID
-  uint64 msg_seq = 12; // 消息序列,在撤回时也是被撤回消息的序列,注意撤回消息存在部分字段缺失
-  uint64 edit_timestamp = 14; // 编辑时间,只有编辑消息有此项
+  int64 send_time = 8; // 时间戳(毫秒)
+  Instruction1 instruction = 9; // 指令
+  int64 is_recall = 10; // 撤回消息时间,和8差别不大
+  string parent_id = 11; // 引用消息ID
+  int64 sequence = 12; // 消息序列,在撤回时也是被撤回消息的序列,注意撤回消息存在部分字段缺失
+  int64 update_time = 13;
+  int64 edit_time = 14; // 编辑时间,只有编辑消息有此项
 }
 // #endregion PushMessage
 
 // 有人邀请我
 // #region InviteApplyResponse
 message InviteApplyResponse {
-  WsInfo info = 1; // info.cmd = invite_apply
+  WSHeader header = 1; // info.cmd = invite_apply
 }
 // #endregion InviteApplyResponse
 
@@ -964,17 +1034,67 @@ message StreamMessage { // 对应 cmd: stream_message
   string msg_id = 1; // 消息 ID
   string recv_id = 2; // 接收者 ID,群聊的时为群聊的 ID,私聊是自己的 ID
   string chat_id = 3; // 会话 ID
-  string content = 4; // 需要追加的消息内容
+  string text = 4; // 需要追加的消息内容
 }
 // #endregion StreamMessage
 
 // 语音消息
 // #region LiveMessage
-message LiveMessage { // 对应 cmd: live_video_user_hang_up
-  string msg_id = 1; // 语音消息 ID
-  string cmd = 5; // 指令,例如 live_video_user_hang_up
+message LiveMessage { // 对应 cmd: live_*
+  string room_id = 1; // 语音消息 ID
+  string user_id = 2;
+  string chat_id = 3;
+  ChatType chat_type = 4;
+  string typ = 5; // 指令,例如 live_video_user_hang_up
+  string data = 6;
 }
 // #endregion LiveMessage
 
 // 机器人看板更新推送
 // 和 BotBoardMessage 相同
+
+// 文件发送/私聊语音
+// #region FileSend
+message FileSend { // 对应 cmd: file_send_message
+  string user_id = 1;
+  string chat_id = 2;
+  ChatType chat_type = 3;
+  string typ = 4;
+  string data = 5;
+  string send_did = 6;
+  string session_id = 7;
+}
+// #endregion FileSend
+
+// 风险警告（？）
+// #region RiskWarningMessage
+message RiskWarningMessage { // 对应 cmd: risk_warning
+  string chat_id = 1;
+  ChatType chat_type = 2;
+  string content = 3;
+}
+// #endregion RiskWarningMessage
+
+// 风险警告（？）
+// #region LiveInviteMessage
+message LiveInviteMessage { // 对应 cmd: group_live_invite_add
+  string room_id = 1;
+  string user_id = 2;
+  string chat_id = 3;
+  ChatType chat_type = 4;
+  string typ = 5;
+  string token = 6;
+  string avatar_url = 7;
+  string nickname = 8;
+}
+// #endregion LiveInviteMessage
+
+// 通用消息（？）
+// #region CommonMessage
+message CommonMessage { // 对应 cmd: new, bye, offer, answer, candidate, leave, keepalive
+  string user_id = 1;
+  string other_id = 2;
+  string info = 3;
+  string typ = 4;
+}
+// #endregion CommonMessage
