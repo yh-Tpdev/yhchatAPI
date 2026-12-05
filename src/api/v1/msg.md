@@ -541,7 +541,7 @@ POST /v1/msg/button-report
 点击消息中 `actionType = 3` 的按钮时调用此接口向服务端上报按钮点击事件，服务端会将事件转发给对应的机器人。
 
 ::: tip
-注意到 `msg_id` 和 `value` 随便写 Bot 端也能收到上报。
+如果 `msg_id` 和 `value` 写错，虽然 Bot 端也能收到上报，但会引发 Bot 端行为错误。
 :::
 
 请求头:
