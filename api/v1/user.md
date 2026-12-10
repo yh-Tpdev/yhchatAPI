@@ -189,9 +189,11 @@ POST /v1/user/email-login
 {
     "code": 1,
     "data": {
+        "banReason": "", // 账号封禁原因，暂时服务器返回空
+        "userId": "123123", // 用户ID，貌似仅在账号被封禁时才有
         "token": "abcdefg1-xxxx-xxxx-xxxxxxxxxx" // 账号 token
     },
-    "msg": "success"
+    "msg": "success" // 同时也是账号封禁原因
 }
 ```
 
@@ -858,3 +860,25 @@ GET v1/user/clients
 在线设备信息
 
 <<< @src/full.proto#ClientsInfo {protobuf}
+
+## 封禁申诉
+
+POST /v1/user/ban-appeal
+
+请求体：
+
+```JSON
+{
+  "reason": "我的账号被误封了", // 申诉理由
+  "userId": "123123" // 要申诉的用户ID
+}
+```
+
+响应体：
+
+```JSON
+{
+  "code": 1,
+  "msg": "success"
+}
+```
