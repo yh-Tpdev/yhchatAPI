@@ -105,7 +105,7 @@ message ResponseHeader {
 
 // 请求头（没用）
 // #region RequestHeader
-message RequestHeader {
+message RequestHeader { // 事实上没什么用，客户端可不填（官方自己都不填）
   int64 req_id = 1;
   int64 user_id = 2;
 }
@@ -218,10 +218,6 @@ message BotBoardMessage { // 如果要是 WS 的话对应 cmd 为 bot_board_mess
 // 机器人信息
 // #region BotData
 message BotData {
-  /*
-     12 疑似废弃,int 和 string 客户端均无报错
-  */
-  reserved 12;
   string bot_id = 1; // 机器人 ID
   string name = 2; // 机器人名称
   int64 name_id = 3; // 机器人名称 ID
@@ -233,6 +229,7 @@ message BotData {
   int64 headcount = 9; // 使用人数
   bool private = 10; // 是否为私有: 0-公开，1-私有
   bool is_stop = 11; // 是否停用: 0-启用，1-停用
+  string setting_json = 12;
   bool always_agree = 13; // 自动进群: 0-不自动进群，1-自动进群
   bool prevent_deletion = 14; // 禁止删除
   bool do_not_disturb = 15; // 免打扰: 0-不免打扰，1-免打扰
@@ -241,7 +238,7 @@ message BotData {
   bool top = 18; // 置顶: 0-未置顶，1-已置顶
   bool is_deleted = 19; // 是否删除,客户端会显示个已删除的标,虽然说实际上压根碰不到看到这个标的情况.
   bool group_limit = 20; // 限制进群: 0-允许进群，1-限制进群
-  int32 field21 = 21; // 只知道是 int 类的,具体不知道
+  int64 is_big_model = 21;
   string ban_reason = 22; // 封禁原因
 }
 // #endregion BotData
@@ -279,7 +276,7 @@ message GroupData {
   string my_group_nickname = 28; // 我的群昵称
   string group_code = 29; // 群口令
   bool hide_group_members = 30; // 隐藏群成员（开启时为 1）
-  int64 field31 = 31; // 未知
+  int64 block_friends = 31;
   bool auto_delete_message = 32; // 消息自动销毁时间
   bool deny_members_upload_to_group_disk = 33; // 禁止群成员上传文件到群云盘（开启时为 1）
   string ban_reason = 34; // 封禁原因
@@ -746,17 +743,20 @@ message RequestListResponse {
     string group_name = 5; // 群组名称
     string group_avatar = 6; // 群组头像
     string inviter_id = 7; // 邀请者 ID (字段8同此含义)
-    int32 source_type = 9; // 来源类型
+    string user_id = 8;
+    ChatType chat_type = 9; // 来源类型
     int32 target_type = 10; // 目标类型
     string target_id = 11; // 目标 ID
     string receiver_id = 12; // 接收者 ID
-    int32 result = 13; // 处理结果
+    int32 agree = 13; // 处理结果
     int64 processed_at = 14; // 处理时间戳
+    string agree_reason = 15;
     int64 invite_at = 16; // 邀请时间戳
     string invite_at_str = 17; // 邀请时间字符串
     int32 request_id = 18; // 请求 ID
     string bot_name = 19; // 机器人名称
     string bot_avatar = 20; // 机器人头像
+    int64 ignore = 21; // agree == 0 和 ignore == 1 时将忽略（不显示）
     string processor_name = 22; // 处理者名称
     string note = 23; // 备注信息
     bool is_vip = 24; // 是否为 VIP
