@@ -17,6 +17,8 @@ Proto 文件中的 `ResponseHeader`、`RequestHeader`、`CommonResponse` 未特�
 
 <<< @src/full.proto#CommonResponse {protobuf}
 
+所有 ProtoBuf 请求都可以不填 `RequestHeader`.
+
 无特别说明,请求成功返回状态信息中 code 为状态码,msg 为状态信息.一般情况下响应成功的状态信息为以下格式
 
 ```JSONC
