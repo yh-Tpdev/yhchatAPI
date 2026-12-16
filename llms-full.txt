@@ -48,6 +48,7 @@ url: /云湖API吐槽/ccd2s.md
 * protobuf 折磨自己。（
 * 带 token 时返回 proto ，token 为空时返回 json ，我们至今不知道这是什么逻辑。（
 * 既然都用上 protobuf 了，为什么发送数据时还是用 json，省带宽但是只省了一半说是。（
+* 官方客户端最神秘字段的是 RequestHeader，不知道有什么用，发请求的时候都不填这个。（
 
 ---
 
@@ -781,6 +782,8 @@ Proto 文件中的 `ResponseHeader`、`RequestHeader`、`CommonResponse` 未特�
 <<< @src/full.proto#RequestHeader {protobuf}
 
 <<< @src/full.proto#CommonResponse {protobuf}
+
+所有 ProtoBuf 请求都可以不填 `RequestHeader`.
 
 无特别说明,请求成功返回状态信息中 code 为状态码,msg 为状态信息.一般情况下响应成功的状态信息为以下格式
 
@@ -4620,6 +4623,10 @@ POST /v1/friend/agree-apply
   "agree": 1 // 1-通过请求，2-拒绝请求，3-显示请求过期，4-显示已解散
 }
 ```
+
+::: tip
+官方客户端的 `agree` 只发送 `1`, `2`，所以其他客户端实现**不要随便发送** `3`, `4`。
+:::
 
 响应体
 
