@@ -13,7 +13,8 @@ title: bot
 
 机器人数据
 
-<<< @src/full.proto#BotData {protobuf}
+<<< @src/full.proto#Bot {protobuf}
+
 
 :::
 

@@ -15,7 +15,8 @@ Proto 文件中的 `ResponseHeader`、`RequestHeader`、`CommonResponse` 未特�
 
 <<< @src/full.proto#RequestHeader {protobuf}
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
+
 
 所有 ProtoBuf 请求都可以不填 `RequestHeader`.
 

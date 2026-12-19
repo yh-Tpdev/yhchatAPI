@@ -15,14 +15,6 @@ title: user
 
 :::
 
-::: tip 本页 proto 的共用字段
-
-VIP 状态
-
-<<< @src/full.proto#VipStatus {protobuf}
-
-:::
-
 ## 获取人机验证图片
 
 POST /v1/user/captcha
@@ -79,7 +71,7 @@ GET /v1/user/info
 
 响应体:
 
-<<< @src/full.proto#UserInfo {protobuf}
+<<< @src/full.proto#UserInfoResponse {protobuf}
 
 ## 获取用户信息
 
@@ -93,25 +85,25 @@ POST /v1/user/get-user
 
 请求体:
 
-<<< @src/full.proto#GetUserRequest {protobuf}
+<<< @src/full.proto#UserGetRequest {protobuf}
 
 响应体:
 
 勋章信息
 
-<<< @src/full.proto#MedalInfo {protobuf}
+<<< @src/full.proto#Medal {protobuf}
 
 备注信息
 
-<<< @src/full.proto#RemarkInfo {protobuf}
+<<< @src/full.proto#UserRemarks {protobuf}
 
 个人信息
 
-<<< @src/full.proto#ProfileInfo {protobuf}
+<<< @src/full.proto#UserAttr {protobuf}
 
 获取用户响应
 
-<<< @src/full.proto#GetUserResponse {protobuf}
+<<< @src/full.proto#UserGetResponse {protobuf}
 
 ## 获取自身勋章
 
@@ -131,7 +123,7 @@ POST /v1/user/medal
 
 勋章信息
 
-<<< @src/full.proto#MedalInfo {protobuf}
+<<< @src/full.proto#Medal {protobuf}
 
 ## 更改自身名称
 
@@ -145,11 +137,13 @@ POST /v1/user/edit-nickname
 
 请求体:
 
-<<< @src/full.proto#EditNicknameRequest {protobuf}
+编辑名称时客户端只需填写字段 3 `nickname`.
+
+<<< @src/full.proto#UserEditRequest {protobuf}
 
 响应体:
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#UserEditResponse {protobuf}
 
 ## 更改自身头像
 
@@ -163,11 +157,13 @@ POST /v1/user/edit-avatar
 
 请求体:
 
-<<< @src/full.proto#EditAvatarRequest {protobuf}
+编辑头像时客户端只需填写字段 2 `avatar_url`.
+
+<<< @src/full.proto#UserEditRequest {protobuf}
 
 响应体:
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#UserEditResponse {protobuf}
 
 ## 用户邮箱密码登录
 
