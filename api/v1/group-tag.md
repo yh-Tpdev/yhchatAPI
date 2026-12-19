@@ -211,4 +211,4 @@ POST /v1/group-tag/members
 
 响应体:
 
-<<< @src/full.proto#ListMemberResponse {protobuf}
+<<< @src/full.proto#GroupMemberListResponse {protobuf}

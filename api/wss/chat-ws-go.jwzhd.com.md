@@ -201,3 +201,19 @@ Bot 看板内容类型
 返回数据
 
 <<< @src/full.proto#CommonMessage {protobuf}
+
+## 更新会话名称
+
+对应 cmd: `updateChatName`。**注：未上线功能**
+
+返回数据
+
+<<< @src/full.proto#UpdateChatName {protobuf}
+
+## 更新会话头像
+
+对应 cmd: `updateChatAvatar`。**注：未上线功能**
+
+返回数据
+
+<<< @src/full.proto#UpdateChatAvatar {protobuf}

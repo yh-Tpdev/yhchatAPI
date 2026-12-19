@@ -12,7 +12,7 @@ url: /api/v1/bot.md
 
 机器人数据
 
-<<< @src/full.proto#BotData {protobuf}
+<<< @src/full.proto#Bot {protobuf}
 
 :::
 
