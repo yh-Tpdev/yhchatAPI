@@ -893,7 +893,7 @@ message GroupEditRequest {
   int64 category_id = 9; // 分类 ID
   int32 private = 10; // 是否私有,1 为私有
   int64 hide_member = 11; // 隐藏群成员
-  int64 block_friends = 12;
+  int64 block_friends = 12; // 禁止群成员互相加好友。注：未上线功能
 }
 // #endregion GroupEditRequest
 
