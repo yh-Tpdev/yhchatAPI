@@ -167,11 +167,11 @@ POST /v1/friend/address-book-list
 
 请求体
 
-<<< @src/full.proto#AddressBookListRequest {protobuf}
+<<< @src/full.proto#AddressBookRequest {protobuf}
 
 响应体
 
-<<< @src/full.proto#AddressBookListResponse {protobuf}
+<<< @src/full.proto#AddressBookResponse {protobuf}
 
 ## 获取申请/邀请列表
 
@@ -185,9 +185,14 @@ POST /v1/friend/request-list
 |-----|-----|-----|
 |token|是|无|
 
+请求体
+
+<<< @src/full.proto#FriendRequestListRequest {protobuf}
+
 响应体
 
-<<< @src/full.proto#RequestListResponse {protobuf}
+<<< @src/full.proto#FriendRequestListResponse {protobuf}
+
 
 ## 设置会话免打扰
 

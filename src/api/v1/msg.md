@@ -415,7 +415,8 @@ POST /v1/msg/edit-message
 
 响应体:
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
+
 
 ## 按消息序列列出消息（不包含指定消息）
 
@@ -436,11 +437,11 @@ POST /v1/msg/list-message-by-seq
 
 通过消息序列列出消息
 
-<<< @src/full.proto#ListMsgBySeqRequest {protobuf}
+<<< @src/full.proto#MsgListBySeqRequest {protobuf}
 
 响应体:
 
-<<< @src/full.proto#ListMsgResponse {protobuf}
+<<< @src/full.proto#MsgListBySeqResponse {protobuf}
 
 ## 列出消息
 
@@ -458,12 +459,12 @@ POST /v1/msg/list-message
 
 请求体:
 
-<<< @src/full.proto#ListMsgRequest {protobuf}
+<<< @src/full.proto#MsgListRequest {protobuf}
 
 响应体:  
 列出的是指定消息 ID 前的消息.
 
-<<< @src/full.proto#ListMsgResponse {protobuf}
+<<< @src/full.proto#MsgListResponse {protobuf}
 
 ## 按消息ID列出消息（包含消息id指定的消息）
 
@@ -485,11 +486,12 @@ POST /v1/msg/list-message-by-mid-seq
 
 请求体:
 
-<<< @src/full.proto#ListMsgByMidSeqRequest {protobuf}
+<<< @src/full.proto#MsgListBySeqRequest {protobuf}
 
 响应体:
 
-<<< @src/full.proto#ListMsgResponse {protobuf}
+<<< @src/full.proto#MsgListBySeqResponse {protobuf}
+
 
 ## 获取信息历史编辑内容
 
@@ -567,7 +569,8 @@ POST /v1/msg/button-report
 
 响应体:
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
+
 
 ## 撤回信息
 
@@ -585,7 +588,8 @@ POST /v1/msg/recall-msg
 
 响应体:
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
+
 
 ## 批量撤回消息
 
@@ -603,7 +607,8 @@ POST /v1/msg/recall-msg-batch
 
 响应体:
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
+
 
 ## 文件消息下载记录
 
@@ -683,7 +688,7 @@ POST v1/msg/pic-list-message-by-mid-seq
 
 响应体：
 
-<<< @src/full.proto#ListMsgResponse {protobuf}
+<<< @src/full.proto#MsgListBySeqResponse {protobuf}
 
 ## 删除消息
 

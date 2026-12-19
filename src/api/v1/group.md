@@ -9,11 +9,11 @@ title: group
 
 群聊数据
 
-<<< @src/full.proto#GroupData {protobuf}
+<<< @src/full.proto#Group {protobuf}
 
 机器人数据
 
-<<< @src/full.proto#BotData {protobuf}
+<<< @src/full.proto#Bot {protobuf}
 
 :::
 
@@ -55,11 +55,11 @@ POST /v1/group/list-member
 
 请求体
 
-<<< @src/full.proto#ListMemberRequest {protobuf}
+<<< @src/full.proto#GroupMemberListRequest {protobuf}
 
 响应数据
 
-<<< @src/full.proto#ListMemberResponse {protobuf}
+<<< @src/full.proto#GroupMemberListResponse {protobuf}
 
 ## 获取群聊语音房间
 
@@ -597,11 +597,11 @@ POST /v1/group/edit-group
 
 请求体
 
-<<< @src/full.proto#EditGroupRequest {protobuf}
+<<< @src/full.proto#GroupEditRequest {protobuf}
 
 响应体
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
 
 ## 获取群机器人列表
 
@@ -621,7 +621,8 @@ POST /v1/group/bot-list
 
 响应体
 
-<<< @src/full.proto#BotListResponse {protobuf}
+<<< @src/full.proto#GroupBotResponse {protobuf}
+
 
 ## 移除群聊内机器人
 
@@ -836,7 +837,8 @@ POST /v1/group/dismiss-group
 
 响应数据
 
-<<< @src/full.proto#CommonResponse {protobuf}
+<<< @src/full.proto#ThinResponse {protobuf}
+
 
 ## 获取语音房间列表
 
