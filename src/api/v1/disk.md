@@ -203,3 +203,33 @@ POST /v1/disk/remove
   "msg": "success"
 }
 ```
+
+
+## 移动文件
+
+POST /v1/disk/move-file
+
+请求头:
+
+| 名称  | 必须 | 备注 |
+| ----- | ---- | ---- |
+| token | 是   | 无   |
+
+请求体:
+
+```JSON
+{
+  "id":8468, // 指定要移动的文件id
+  "sourceFolderId":2319, // 原文件所处文件夹id
+  "folderId":0 // 指定移动的文件夹位置id(0为根目录)
+}
+```
+
+响应体:
+
+```JSON
+{
+  "code": 1,
+  "msg": "success"
+}
+```
