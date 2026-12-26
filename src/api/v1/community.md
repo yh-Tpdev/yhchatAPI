@@ -590,7 +590,7 @@ POST /v1/community/search
 响应体：
 
 ::: tabs
-@tab:active 综合搜索响应 1
+@tab:active 综合搜索
 ```JSON
 {
   "code": 1,
@@ -663,7 +663,7 @@ POST /v1/community/search
 }
 ```
 
-@tab 板块搜索响应 2
+@tab 板块搜索
 ```json
 {
   "code": 1,
