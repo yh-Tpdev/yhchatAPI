@@ -691,7 +691,7 @@ POST /v1/community/search
     ],
     "has_more": false // 是否有更多板块
   },
-  "msg": "success" // 返回消息
+  "msg": "success"
 }
 ```
 :::
