@@ -2807,7 +2807,7 @@ POST /v1/community/comment/comment-list
 }
 ```
 
-## 查找文章
+## 社区搜索
 
 POST /v1/community/search
 
@@ -2821,7 +2821,7 @@ POST /v1/community/search
 
 ```JSON
 {
-  "typ": 3, // 未知
+  "typ": 3, // 类型（3-综合，4-板块）
   "keyword": "123", // 关键词文本
   "size": 10, // 返回文章数量
   "page": 1 // 页数
@@ -2829,6 +2829,9 @@ POST /v1/community/search
 ```
 
 响应体：
+
+::: tabs
+@tab:active 综合搜索
 
 ```JSON
 {
@@ -2901,6 +2904,41 @@ POST /v1/community/search
   "msg": "success"
 }
 ```
+
+@tab 板块搜索
+
+```json
+{
+  "code": 1,
+  "data": {
+    "ba": [
+      {
+        "id": 101, // 板块id
+        "name": "神秘。", // 板块名称
+        "avatar": "https://chat-img.jwznb.com/8ca2d80d12eec7c6d77a44944f906350.jpg", // 板块头像Url
+        "delTime": 0, // 板块删除时间戳
+        "createTime": 1763125104, // 板块创建时间戳
+        "lastActive": 1798044720, // 上次有新文章的时间戳
+        "memberNum": 31, // 成员数
+        "postNum": 207, // 文章数
+        "groupNum": 1, // 板块绑定群聊数
+        "createBy": "8516939", // 板块创建者id
+        "needCoin": 0, // 发送是否需要金币
+        "visibleRange": 0, // 分区可见状态，0-所有人可见，1-只有分区所有者可见
+        "publishAuthority": 0, // 分区开放度，0-所有人都可以发文章和评论，1-仅分区所有者可以发文章任何人都可以评论，2-仅分区所有者可以发文章和评论
+        "createTimeText": "2025-11-14 20:58:24", // 板块创建时间
+        "isFollowed": "1", // 是否关注该板块
+        "isAdmin": 100 // 权限等级（100-板块主，2-管理员，0-普通成员）
+      }
+      // ...
+    ],
+    "has_more": false // 是否有更多板块
+  },
+  "msg": "success"
+}
+```
+
+:::
 
 ## 屏蔽指定用户文章
 
