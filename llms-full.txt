@@ -7691,6 +7691,54 @@ POST /v1/msg/a2ui-form-report
 }
 ```
 
+## 语音转文字
+
+```http request
+POST /v1/msg/audio-to-text
+```
+
+请求头：
+
+| 名称  | 必须 | 备注 |
+| ----- | ---- | ---- |
+| token | 是   | 无   |
+
+请求体：
+
+```JSON
+{
+  "chatType":3, // 会话类型
+  "chatId":"62518108", // 会话Id
+  "msgId":"msgid" // 对应语音消息的msgId
+}
+```
+
+响应头:
+
+|               名称               |                                                           内容                                                           |               备注               |
+| :------------------------------: | :----------------------------------------------------------------------------------------------------------------------: | :------------------------------: |
+|           Content-Type           |                                                    text/event-stream                                                     |                无                |
+|          Cache-Control           |                                                         no-cache                                                         |                无                |
+|        Transfer-Encoding         |                                                         chunked                                                          |                无                |
+| Access-Control-Allow-Credentials |                                                           true                                                           | 允许跨域请求携带凭证（如Cookie） |
+|   Access-Control-Allow-Headers   |                                                            \*                                                            |   允许跨域请求携带所有自定义头   |
+|   Access-Control-Allow-Methods   |                                                    POST, GET, OPTIONS                                                    |    允许跨域请求使用的HTTP方法    |
+|   Access-Control-Allow-Origin    |                                                            \*                                                            |    允许所有域名跨域访问该资源    |
+|  Access-Control-Expose-Headers   | Content-Length, Access-Control-Allow-Origin, Access-Control-Allow-Headers, Cache-Control, Content-Language, Content-Type | 允许前端JavaScript读取这些响应头 |
+
+响应体:
+
+::: tip 此处 data 部分换行只是为了备注方便,实际使用必须遵循 SSE 标准.
+:::
+
+```http
+data: {
+  "text":"测试" // 语音转文字识别出的文本（流式）
+}
+
+data: [DONE] // 转文字结束的标识
+```
+
 ---
 
 ---
