@@ -31,6 +31,7 @@
 - [group-tag](/api/v1/group-tag.md)
 - [group](/api/v1/group.md)
 - [instruction](/api/v1/instruction.md)
+- [lakeside](/api/v1/lakeside.md)
 - [live](/api/v1/live.md)
 - [menu](/api/v1/menu.md)
 - [misc](/api/v1/misc.md)
