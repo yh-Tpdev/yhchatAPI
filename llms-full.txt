@@ -340,352 +340,3603 @@ url: /api/bot/index.md
 ---
 
 ---
-url: /api/bot/v1/bot.md
+url: /api/bot/事件订阅/事件订阅详述.md
 ---
-# bot
-未特别说明情况下请求域名均为 `https://chat-go.jwzhd.com`\
-没写请求/响应项目表示不需要相关参数.
+# 事件订阅详述 (/event-subscription/event-subscription)
 
-## 机器人发送信息
+事件订阅是系统可以将软件中的消息或其他事件（加入、退出群事件和关注、取关机器人事件）推送到你的服务器中，你的服务器可以根据对应的消息或者事件做出相应的反应。推送是通过`HTTP`协议以`POST`请求的方式推送`JSON`格式的数据
 
-```http
-POST /open-apis/v1/bot/send?token={机器人token}
-```
+**使用场景**
 
-请求体：
+* 你希望能对用户输入的内容做出相应反应时，比如当用户输入1+1=,你可以在服务器端收到这条消息，然后计算出结果，再通过消息发送接口告诉用户计算结果
 
-```JSONC
+## **事件列表** \[#事件列表]
+
+| 事件名称        | 介绍              | 取值                          | 状态 |
+| ----------- | --------------- | --------------------------- | -- |
+| 普通消息事件      | 普通消息            | message.receive.normal      | 可用 |
+| 指令消息事件      | 指令消息            | message.receive.instruction | 可用 |
+| 关注机器人事件     | 关注机器人事件         | bot.followed                | 可用 |
+| 取消关注机器人事件   | 取消关注机器人事件       | bot.unfollowed              | 可用 |
+| 加入群事件       | 用户加入群事件         | group.join                  | 可用 |
+| 退出群事件       | 用户退出群事件         | group.leave                 | 可用 |
+| 按钮事件        | 消息中按钮点击事件       | button.report.inline        | 可用 |
+| 快捷菜单事件      | 聊天框上方菜单按钮事件     | bot.shortcut.menu           | 可用 |
+| 机器人设置事件     | 机器人设置事件         | bot.setting                 | 可用 |
+| A2UI机器人按钮事件 | A2UI机器消息中按钮点击事件 | a2ui.button.report          | 可用 |
+
+#### **数据内容** \[#数据内容]
+
+| 字段      | 类型       | 说明                                       |
+| ------- | -------- | ---------------------------------------- |
+| version | string   | 事件内容版本号，固定为 "1.0"                        |
+| header  | Header对象 | 包括事件的基础信息                                |
+| event   | Event对象  | 包括事件的内容。注意：Event对象的结构会在不同的eventType下发生变化 |
+
+#### **Header对象** \[#header对象]
+
+| 字段        | 类型     | 说明               |
+| --------- | ------ | ---------------- |
+| eventId   | string | 事件ID，全局唯一        |
+| eventTime | int    | 事件产生的时间，毫秒13位时间戳 |
+| eventType | string | 事件类型             |
+
+***
+
+## 一、普通消息事件 (message.receive.normal) \[#一普通消息事件-messagereceivenormal]
+
+用户向机器人或机器人所在的群发送普通消息时触发。
+
+### 触发场景 \[#触发场景]
+
+* 用户给机器人发送私聊消息
+* 用户在机器人所在的群中发送消息
+
+### 需要订阅 \[#需要订阅]
+
+是（需在机器人后台开启"普通消息事件"订阅）
+
+### Event对象结构 \[#event对象结构]
+
+| 字段      | 类型        | 说明     |
+| ------- | --------- | ------ |
+| sender  | Sender对象  | 发送者的信息 |
+| chat    | Chat对象    | 聊天对象信息 |
+| message | Message对象 | 消息内容   |
+
+#### **Sender对象** \[#sender对象]
+
+| 字段              | 类型     | 说明                                                             |
+| --------------- | ------ | -------------------------------------------------------------- |
+| senderId        | string | 发送者ID，给用户回复消息需要该字段                                             |
+| senderType      | string | 发送者用户类型，取值：user                                                |
+| senderUserLevel | string | 发送者级别，取值：owner（群主）、administrator（管理员）、member（普通成员）、unknown（未知） |
+| senderNickname  | string | 发送者昵称                                                          |
+| senderAvatarUrl | string | 发送者头像URL                                                       |
+
+#### **Chat对象** \[#chat对象]
+
+| 字段       | 类型     | 说明                              |
+| -------- | ------ | ------------------------------- |
+| chatId   | string | 聊天对象ID                          |
+| chatType | string | 聊天对象类型，取值: bot（机器人私聊）、group（群聊） |
+
+#### **Message对象** \[#message对象]
+
+| 字段              | 类型        | 说明                                                                                                                             |
+| --------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| msgId           | string    | 消息ID，全局唯一                                                                                                                      |
+| parentId        | string    | 引用消息时的父消息ID                                                                                                                    |
+| sendTime        | int       | 消息发送时间，毫秒13位时间戳                                                                                                                |
+| chatId          | string    | 当前聊天的对象ID单聊消息，chatId即机器人ID群聊消息，chatId即群ID                                                                          |
+| chatType        | string    | 当前聊天的对象类型group 群聊bot 机器人                                                                                           |
+| contentType     | string    | 当前消息类型text 文本消息image 图片消息markdown Markdown消息file 文件消息video 视频消息audio 语音消息html HTML消息 |
+| content         | Content对象 | 消息正文                                                                                                                           |
+| instructionId   | int       | 指令ID（普通消息为0）                                                                                                                   |
+| instructionName | string    | 指令名称（普通消息为空）                                                                                                                   |
+| commandId       | int       | 指令ID，同instructionId                                                                                                            |
+| commandName     | string    | 指令名称，同instructionName                                                                                                          |
+
+#### **Content对象（文本消息）** \[#content对象文本消息]
+
+| 字段      | 类型     | 说明              |
+| ------- | ------ | --------------- |
+| text    | string | 消息正文            |
+| buttons | array  | 消息中包含的按钮列表（可选）  |
+| at      | array  | @用户ID列表（群聊消息可选） |
+
+#### **Content对象（图片消息）** \[#content对象图片消息]
+
+| 字段          | 类型     | 说明    |
+| ----------- | ------ | ----- |
+| imageUrl    | string | 图片URL |
+| imageName   | string | 图片名称  |
+| imageKey    | string | 图片Key |
+| imageWidth  | int    | 图片宽度  |
+| imageHeight | int    | 图片高度  |
+
+#### **Content对象（文件消息）** \[#content对象文件消息]
+
+| 字段       | 类型     | 说明       |
+| -------- | ------ | -------- |
+| fileName | string | 文件名      |
+| fileUrl  | string | 文件URL    |
+| fileKey  | string | 文件Key    |
+| fileSize | int    | 文件大小（字节） |
+
+#### **Content对象（视频消息）** \[#content对象视频消息]
+
+| 字段            | 类型     | 说明      |
+| ------------- | ------ | ------- |
+| videoUrl      | string | 视频URL   |
+| videoDuration | int    | 视频时长（秒） |
+
+#### **Content对象（语音消息）** \[#content对象语音消息]
+
+| 字段            | 类型     | 说明      |
+| ------------- | ------ | ------- |
+| audioUrl      | string | 语音URL   |
+| audioDuration | int    | 语音时长（秒） |
+
+### JSON示例 \[#json示例]
+
+#### 文本消息示例 \[#文本消息示例]
+
+```json
 {
-  "recvId": "123", // 目标对象ID
-  "recvType": "user", // 目标对象类别，user-用户，group-群聊
-  "contentType": "text", // 信息类别，text-文本信息，image-图片信息，video-视频信息，file-文件信息，markdown-Markdown信息，html-HTML信息，post-文章
-  "content": {
-    "text": "测试消息文本", // 消息文本
-    "at":"123,123,123", // @用户ID，使用","符号分割
-    "imageKey": "123123123.jpg", // 图片Key
-    "fileKey": "123123123.txt", // 文件key
-    "videoKey": "123123123.mp4", // 视频key
-    "buttons": [
-      [
-        {
-          "text": "测试跳转网站",
-          "actionType": 1, // 按钮类别，1-复制按钮，2-跳转按钮
-          "url": "https://www.yhchat.com/"
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def456",
+        "eventTime": 1716000000000,
+        "eventType": "message.receive.normal"
+    },
+    "event": {
+        "sender": {
+            "senderId": "user_001",
+            "senderType": "user",
+            "senderUserLevel": "member",
+            "senderNickname": "张三",
+            "senderAvatarUrl": "https://example.com/avatar.png"
         },
-        {
-          "text": "测试复制文本",
-          "actionType": 2, // 按钮类别，1-复制按钮，2-跳转按钮
-          "value": "测试被复制文本" // 被复制的文本
+        "chat": {
+            "chatId": "group_001",
+            "chatType": "group"
+        },
+        "message": {
+            "msgId": "msg_abc123",
+            "parentId": "",
+            "sendTime": 1716000000000,
+            "chatId": "group_001",
+            "chatType": "group",
+            "contentType": "text",
+            "content": {
+                "text": "你好，这是一条测试消息"
+            },
+            "instructionId": 0,
+            "instructionName": "",
+            "commandId": 0,
+            "commandName": ""
         }
-      ]
-    ]
-  },
-  "parentId":"123123123123123123123", // 引用信息ID
-}
-```
-
-响应体：
-
-```JSONC
-{
-  "code": 1, // 请求状态码，1为正常
-  "data": {
-    "messageInfo": {
-      "msgId": "123123123123123123123", // 信息ID
-      "recvId": "123", // 目标对象ID
-      "recvType": "user" // 目标对象类别，user-用户，group-群聊
     }
-  },
-  "msg": "success" // 返回消息
 }
 ```
 
-## 机器人批量发送信息
+#### 图片消息示例 \[#图片消息示例]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def457",
+        "eventTime": 1716000001000,
+        "eventType": "message.receive.normal"
+    },
+    "event": {
+        "sender": {
+            "senderId": "user_001",
+            "senderType": "user",
+            "senderUserLevel": "member",
+            "senderNickname": "张三",
+            "senderAvatarUrl": "https://example.com/avatar.png"
+        },
+        "chat": {
+            "chatId": "bot_001",
+            "chatType": "bot"
+        },
+        "message": {
+            "msgId": "msg_abc124",
+            "parentId": "",
+            "sendTime": 1716000001000,
+            "chatId": "bot_001",
+            "chatType": "bot",
+            "contentType": "image",
+            "content": {
+                "imageUrl": "https://example.com/image.webp",
+                "imageName": "photo.jpg",
+                "imageKey": "key_abc123",
+                "imageWidth": 1920,
+                "imageHeight": 1080
+            },
+            "instructionId": 0,
+            "instructionName": "",
+            "commandId": 0,
+            "commandName": ""
+        }
+    }
+}
+```
+
+***
+
+## 二、指令消息事件 (message.receive.instruction) \[#二指令消息事件-messagereceiveinstruction]
+
+用户发送带有指令的消息时触发。
+
+### 触发场景 \[#触发场景-1]
+
+* 用户发送的消息匹配了机器人配置的指令规则
+
+### 需要订阅 \[#需要订阅-1]
+
+是（需在机器人后台开启"指令消息事件"订阅）
+
+### Event对象结构 \[#event对象结构-1]
+
+与普通消息事件相同，但 `instructionId` 和 `instructionName` 字段有值。
+
+### JSON示例 \[#json示例-1]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def458",
+        "eventTime": 1716000002000,
+        "eventType": "message.receive.instruction"
+    },
+    "event": {
+        "sender": {
+            "senderId": "user_001",
+            "senderType": "user",
+            "senderUserLevel": "member",
+            "senderNickname": "张三",
+            "senderAvatarUrl": "https://example.com/avatar.png"
+        },
+        "chat": {
+            "chatId": "group_001",
+            "chatType": "group"
+        },
+        "message": {
+            "msgId": "msg_abc125",
+            "parentId": "",
+            "sendTime": 1716000002000,
+            "chatId": "group_001",
+            "chatType": "group",
+            "contentType": "text",
+            "content": {
+                "text": "/help"
+            },
+            "instructionId": 1,
+            "instructionName": "help",
+            "commandId": 1,
+            "commandName": "help"
+        }
+    }
+}
+```
+
+***
+
+## 三、关注机器人事件 (bot.followed) \[#三关注机器人事件-botfollowed]
+
+用户关注（添加好友）机器人时触发。
+
+### 触发场景 \[#触发场景-2]
+
+* 用户主动关注机器人
+* 用户注册时自动关注机器人
+* 用户同意机器人的好友申请
+
+### 需要订阅 \[#需要订阅-2]
+
+是（需在机器人后台开启"关注机器人事件"订阅）
+
+### Event对象结构 \[#event对象结构-2]
+
+| 字段        | 类型     | 说明                 |
+| --------- | ------ | ------------------ |
+| time      | int    | 事件发生时间，毫秒13位时间戳    |
+| chatId    | string | 用户ID               |
+| chatType  | string | 聊天类型，固定为 "private" |
+| userId    | string | 关注用户的ID            |
+| nickname  | string | 关注用户的昵称            |
+| avatarUrl | string | 关注用户的头像URL         |
+
+### JSON示例 \[#json示例-2]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def459",
+        "eventTime": 1716000003000,
+        "eventType": "bot.followed"
+    },
+    "event": {
+        "time": 1716000003000,
+        "chatId": "user_001",
+        "chatType": "private",
+        "userId": "user_001",
+        "nickname": "张三",
+        "avatarUrl": "https://example.com/avatar.png"
+    }
+}
+```
+
+***
+
+## 四、取消关注机器人事件 (bot.unfollowed) \[#四取消关注机器人事件-botunfollowed]
+
+用户取消关注（删除好友）机器人时触发。
+
+### 触发场景 \[#触发场景-3]
+
+* 用户主动取消关注机器人
+* 用户删除机器人好友
+
+### 需要订阅 \[#需要订阅-3]
+
+是（需在机器人后台开启"取消关注机器人事件"订阅）
+
+### Event对象结构 \[#event对象结构-3]
+
+| 字段        | 类型     | 说明                 |
+| --------- | ------ | ------------------ |
+| time      | int    | 事件发生时间，毫秒13位时间戳    |
+| chatId    | string | 用户ID               |
+| chatType  | string | 聊天类型，固定为 "private" |
+| userId    | string | 取关用户的ID            |
+| nickname  | string | 取关用户的昵称            |
+| avatarUrl | string | 取关用户的头像URL         |
+
+### JSON示例 \[#json示例-3]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def460",
+        "eventTime": 1716000004000,
+        "eventType": "bot.unfollowed"
+    },
+    "event": {
+        "time": 1716000004000,
+        "chatId": "user_001",
+        "chatType": "private",
+        "userId": "user_001",
+        "nickname": "张三",
+        "avatarUrl": "https://example.com/avatar.png"
+    }
+}
+```
+
+***
+
+## 五、加入群事件 (group.join) \[#五加入群事件-groupjoin]
+
+用户加入群聊时触发。
+
+### 触发场景 \[#触发场景-4]
+
+* 用户注册时自动加入群
+* 用户被邀请加入群
+* 用户通过好友申请自动加入群
+
+### 需要订阅 \[#需要订阅-4]
+
+是（需在机器人后台开启"加入群事件"订阅）
+
+### Event对象结构 \[#event对象结构-4]
+
+| 字段        | 类型     | 说明               |
+| --------- | ------ | ---------------- |
+| time      | int    | 事件发生时间，毫秒13位时间戳  |
+| chatId    | string | 群ID              |
+| chatType  | string | 聊天类型，固定为 "group" |
+| userId    | string | 加入用户的ID          |
+| nickname  | string | 加入用户的昵称          |
+| avatarUrl | string | 加入用户的头像URL       |
+
+### JSON示例 \[#json示例-4]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def461",
+        "eventTime": 1716000005000,
+        "eventType": "group.join"
+    },
+    "event": {
+        "time": 1716000005000,
+        "chatId": "group_001",
+        "chatType": "group",
+        "userId": "user_001",
+        "nickname": "张三",
+        "avatarUrl": "https://example.com/avatar.png"
+    }
+}
+```
+
+***
+
+## 六、退出群事件 (group.leave) \[#六退出群事件-groupleave]
+
+用户退出群聊时触发。
+
+### 触发场景 \[#触发场景-5]
+
+* 用户主动退出群
+* 用户被踢出群
+* 用户删除好友自动退群
+* 机器人被移除出群
+
+### 需要订阅 \[#需要订阅-5]
+
+是（需在机器人后台开启"退出群事件"订阅）
+
+### Event对象结构 \[#event对象结构-5]
+
+| 字段        | 类型     | 说明               |
+| --------- | ------ | ---------------- |
+| time      | int    | 事件发生时间，毫秒13位时间戳  |
+| chatId    | string | 群ID              |
+| chatType  | string | 聊天类型，固定为 "group" |
+| userId    | string | 退出用户的ID          |
+| nickname  | string | 退出用户的昵称          |
+| avatarUrl | string | 退出用户的头像URL       |
+
+### JSON示例 \[#json示例-5]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def462",
+        "eventTime": 1716000006000,
+        "eventType": "group.leave"
+    },
+    "event": {
+        "time": 1716000006000,
+        "chatId": "group_001",
+        "chatType": "group",
+        "userId": "user_001",
+        "nickname": "张三",
+        "avatarUrl": "https://example.com/avatar.png"
+    }
+}
+```
+
+***
+
+## 七、按钮事件 (button.report.inline) \[#七按钮事件-buttonreportinline]
+
+用户点击消息中的内联按钮时触发。
+
+### 触发场景 \[#触发场景-6]
+
+* 用户点击消息中 `actionType=3`（点击汇报）的按钮
+
+### 需要订阅 \[#需要订阅-6]
+
+否（始终发送，无需单独订阅）
+
+### Event对象结构 \[#event对象结构-6]
+
+| 字段       | 类型     | 说明                         |
+| -------- | ------ | -------------------------- |
+| time     | int    | 事件发生时间，毫秒13位时间戳            |
+| msgId    | string | 按钮所在消息的ID                  |
+| recvId   | string | 接收者ID（群ID或机器人ID）           |
+| recvType | string | 接收者类型，取值：group（群）、bot（机器人） |
+| userId   | string | 点击按钮的用户ID                  |
+| value    | string | 按钮配置的value值                |
+
+### JSON示例 \[#json示例-6]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def463",
+        "eventTime": 1716000007000,
+        "eventType": "button.report.inline"
+    },
+    "event": {
+        "time": 1716000007000,
+        "msgId": "msg_abc123",
+        "recvId": "bot_001",
+        "recvType": "bot",
+        "userId": "user_001",
+        "value": "confirm_action"
+    }
+}
+```
+
+***
+
+## 八、快捷菜单事件 (bot.shortcut.menu) \[#八快捷菜单事件-botshortcutmenu]
+
+用户点击机器人快捷菜单时触发。
+
+### 触发场景 \[#触发场景-7]
+
+* 用户点击聊天框上方的机器人快捷菜单按钮
+
+### 需要订阅 \[#需要订阅-7]
+
+否（始终发送，无需单独订阅）
+
+### Event对象结构 \[#event对象结构-7]
+
+| 字段         | 类型     | 说明                          |
+| ---------- | ------ | --------------------------- |
+| botId      | string | 机器人ID                       |
+| menuId     | string | 菜单ID                        |
+| menuType   | int    | 菜单类型                        |
+| menuAction | int    | 菜单动作类型                      |
+| chatId     | string | 聊天对象ID（群ID或用户ID）            |
+| chatType   | string | 聊天对象类型，取值：group（群）、bot（机器人） |
+| senderType | string | 发送者类型，固定为 "user"            |
+| senderId   | string | 点击菜单的用户ID                   |
+| sendTime   | int    | 事件发生时间，毫秒13位时间戳             |
+
+### JSON示例 \[#json示例-7]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def464",
+        "eventTime": 1716000008000,
+        "eventType": "bot.shortcut.menu"
+    },
+    "event": {
+        "botId": "bot_001",
+        "menuId": "menu_001",
+        "menuType": 1,
+        "menuAction": 1,
+        "chatId": "group_001",
+        "chatType": "group",
+        "senderType": "user",
+        "senderId": "user_001",
+        "sendTime": 1716000008000
+    }
+}
+```
+
+***
+
+## 九、A2UI表单事件 (a2ui.button.report) \[#九a2ui表单事件-a2uibuttonreport]
+
+用户在A2UI交互卡片中提交表单或点击操作时触发。
+
+### 触发场景 \[#触发场景-8]
+
+* 用户在A2UI交互卡片中提交表单
+* 用户在A2UI交互卡片中点击操作按钮
+
+### 需要订阅 \[#需要订阅-8]
+
+否（始终发送，无需单独订阅）
+
+### Event对象结构 \[#event对象结构-8]
+
+| 字段                | 类型     | 说明                         |
+| ----------------- | ------ | -------------------------- |
+| time              | int    | 事件发生时间，毫秒13位时间戳            |
+| msgId             | string | 消息ID                       |
+| recvId            | string | 接收者ID（群ID或机器人ID）           |
+| recvType          | string | 接收者类型，取值：group（群）、bot（机器人） |
+| userId            | string | 操作用户的ID                    |
+| actionName        | string | 操作名称                       |
+| sourceComponentId | string | 来源组件ID                     |
+| formContext       | object | 表单上下文数据，键值对形式              |
+| interactionJson   | string | 交互数据的JSON字符串               |
+
+### JSON示例 \[#json示例-8]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def465",
+        "eventTime": 1716000009000,
+        "eventType": "a2ui.button.report"
+    },
+    "event": {
+        "time": 1716000009000,
+        "msgId": "msg_abc126",
+        "recvId": "bot_001",
+        "recvType": "bot",
+        "userId": "user_001",
+        "actionName": "submit_form",
+        "sourceComponentId": "form_001",
+        "formContext": {
+            "name": "张三",
+            "phone": "13800138000",
+            "email": "zhangsan@example.com"
+        },
+        "interactionJson": "{\"type\":\"form\",\"version\":\"1.0\"}"
+    }
+}
+```
+
+***
+
+## 十、机器人设置事件 (bot.setting) \[#十机器人设置事件-botsetting]
+
+群内机器人设置被修改时触发。
+
+### 触发场景 \[#触发场景-9]
+
+* 用户修改群内机器人的设置并提交
+
+### 需要订阅 \[#需要订阅-9]
+
+是（需在机器人后台开启"机器人设置事件"订阅）
+
+### Event对象结构 \[#event对象结构-9]
+
+| 字段          | 类型     | 说明              |
+| ----------- | ------ | --------------- |
+| time        | int    | 事件发生时间，毫秒13位时间戳 |
+| chatId      | string | 机器人 ID          |
+| chatType    | string | 聊天类型，固定为 "bot"  |
+| groupId     | string | 机器人所在的群 ID      |
+| groupName   | string | 群名称             |
+| avatarUrl   | string | 群头像URL          |
+| userId      | string | 修改设置的用户 ID      |
+| userName    | string | 修改设置的用户昵称       |
+| settingJson | string | 机器人设置的JSON字符串   |
+
+### JSON示例 \[#json示例-9]
+
+```json
+{
+    "version": "1.0",
+    "header": {
+        "eventId": "abc123def466",
+        "eventTime": 1716000010000,
+        "eventType": "bot.setting"
+    },
+    "event": {
+        "time": 1716000010000,
+        "chatId": "bot_001",
+        "chatType": "bot",
+        "groupId": "group_001",
+        "groupName": "测试群",
+        "avatarUrl": "https://example.com/group_avatar.png",
+        "userId": "user_001",
+        "userName": "张三",
+        "settingJson": "{\"notifyLevel\":1,\"autoReply\":true}"
+    }
+}
+```
+
+***
+
+## 附录：消息类型对照表 \[#附录消息类型对照表]
+
+| contentType值 | 说明         |
+| ------------ | ---------- |
+| text         | 文本消息       |
+| image        | 图片消息       |
+| markdown     | Markdown消息 |
+| file         | 文件消息       |
+| video        | 视频消息       |
+| audio        | 语音消息       |
+| html         | HTML消息     |
+| post         | 文章消息       |
+| expression   | 表情消息       |
+| form         | 表单消息       |
+| live\_video  | 视频通话消息     |
+| live\_audio  | 语音通话消息     |
+
+## 附录：用户级别对照表 \[#附录用户级别对照表]
+
+| senderUserLevel值 | 说明   |
+| ---------------- | ---- |
+| owner            | 群主   |
+| administrator    | 管理员  |
+| member           | 普通成员 |
+| unknown          | 未知   |
+
+---
+
+---
+url: /api/bot/介入准备/服务端API列表.md
+---
+# 服务端API列表 (/getting-started/server-api-list)
+
+| API名称     | 介绍                         | 速率限制  | 状态  |
+| --------- | -------------------------- | ----- | --- |
+| 发送消息      | 1、给机器人用户发送消息2、给群发送消息 | 10次/秒 | 可用  |
+| 批量发送消息    | 给机器人多位用户发送消息               | 10次/秒 | 可用  |
+| 编辑消息      | 对发出的消息进行修改                 | 10次/秒 | 可用  |
+| 设置看板内容    | 对机器人看板内容进行设置修改             | 10次/秒 | 可用  |
+| 撤回消息      | 支持撤回群内消息、机器人消息             | 10次/秒 | 可用  |
+| 获取消息列表    | 获取最新消息列表，获取指定消息前后消息        | 10次/秒 | 可用  |
+| 获取机器人用户列表 |                            |       | 待上线 |
+
+## 机器人与群信息查询 \[#机器人与群信息查询]
+
+以下接口使用 GET，请在 URL 查询参数中传入机器人 token。
+
+| API名称                                      | 路径                          | 说明                         |
+| ------------------------------------------ | --------------------------- | -------------------------- |
+| [获取机器人信息](/bot-management/bot-info)        | /open-apis/v1/bot/info      | 当前机器人基本信息、停用与封禁状态          |
+| [获取机器人所在群列表](/bot-management/bot-groups)   | /open-apis/v1/bot/groups    | page/size 分页，仅返回已加入且未解散的群  |
+| [获取群信息](/group-management/group-info)      | /open-apis/v1/group/info    | 群资料、封禁状态和当前机器人的管理权限        |
+| [获取群成员列表](/group-management/group-members) | /open-apis/v1/group/members | 需单独授权，page/size 分页返回成员基本信息 |
+
+请求过于频繁时可能返回错误码1007，请降低请求频次后重试。
+
+## 社区管理 \[#社区管理]
+
+社区接口使用用户 API 密钥。生成密钥、分页和错误处理示例见[社区管理](/community-api)。
+
+| API 名称                          | 方法     | 路径                                               |
+| ------------------------------- | ------ | ------------------------------------------------ |
+| [获取文章列表](/community-api#获取文章列表) | `GET`  | `/open-apis/v1/community/boards/{boardId}/posts` |
+| [获取文章详情](/community-api#获取文章详情) | `GET`  | `/open-apis/v1/community/posts/{postId}`         |
+| [提交文章](/community-api#提交文章)     | `POST` | `/open-apis/v1/community/boards/{boardId}/posts` |
+| [编辑文章](/community-api#编辑文章)     | `POST` | `/open-apis/v1/community/posts/{postId}/edit`    |
+| [删除文章](/community-api#删除文章)     | `POST` | `/open-apis/v1/community/posts/{postId}/delete`  |
+
+---
+
+---
+url: /api/bot/介入准备/错误代码.md
+---
+# 错误代码 (/getting-started/server-error-codes)
+
+| 错误码  | 错误信息              | 说明       |
+| :--- | :---------------- | :------- |
+| 1    | success           | 正常       |
+| 1002 | invalid parameter | 参数缺失或者有误 |
+| 1003 | unauthorized      | 未授权      |
+| 1004 | bot banned        | 机器人被封禁   |
+| 1005 | chat banned       | 会话被封禁    |
+| 1007 | frequency limit   | 触发频次限制   |
+
+---
+
+---
+url: /api/bot/介入准备/MCP 接入.md
+---
+# MCP 接入 (/getting-started/mcp)
+
+# 机器人 MCP \[#机器人-mcp]
+
+MCP 让支持该协议的 AI 客户端调用云湖机器人能力。入口为 `https://chat-go.jwzhd.com/mcp`，采用 Streamable HTTP。凭证复用机器人 token：
 
 ```http
-POST /open-apis/v1/bot/batch_send?token={机器人token}
+Authorization: Bearer <机器人token>
 ```
 
-请求体：
+在支持远程 MCP 和自定义 HTTP 请求头的客户端中填写上述地址和请求头。
+不要把 token 放在 URL、工具参数或对话中。此入口使用固定 Bearer 凭证，
+未提供 OAuth 授权发现；只支持 OAuth 的客户端需要后续增加授权服务。
+重置机器人 token 后，客户端也需要更新凭证。每个请求重新检查 token。
 
-```JSONC
-{
-  "recvIds": ["123","123"], // 目标对象ID数组，支持多个对象，相同对象ID只发送一次
-  "recvType": "user", // 目标对象类别，user-用户，group-群聊
-  "contentType": "text", // 信息类别，text-文本信息，image-图片信息，video-视频信息，file-文件信息，markdown-Markdown信息，html-HTML信息
-  "content": {
-    "text": "测试消息文本", // 消息文本
-    "at":"123,123,123", // @用户ID，使用","符号分割
-    "imageKey": "123123123.jpg", // 图片Key
-    "fileKey": "123123123.txt", // 文件key
-    "videoKey": "123123123.mp4", // 视频key
-    "buttons": [
-      [
-        {
-          "text": "测试跳转网站",
-          "actionType": 1, // 按钮类别，1-复制按钮，2-跳转按钮
-          "url": "https://www.yhchat.com/"
-        },
-        {
-          "text": "测试复制文本",
-          "actionType": 2, // 按钮类别，1-复制按钮，2-跳转按钮
-          "value": "测试被复制文本" // 被复制的文本
-        }
-      ]
-    ]
-  },
-  "parentId":"123123123123123123123", // 引用信息ID
-}
+## 工具 \[#工具]
+
+| 工具                   | 参数                                                             | 行为                                          |
+| -------------------- | -------------------------------------------------------------- | ------------------------------------------- |
+| send\_message        | recvId, recvType, contentType, text；可选 parentId, notifyLevel   | 发送文本或 Markdown                              |
+| edit\_message        | recvId, recvType, msgId, contentType, text                     | 编辑消息                                        |
+| recall\_message      | recvId, recvType, msgId                                        | 撤回消息                                        |
+| list\_messages       | recvId, recvType；可选 messageId, limit                           | 默认最近 20 条，最多 100 条                          |
+| get\_bot\_info       | 无                                                              | 只读：查询当前机器人信息、停用与封禁状态                        |
+| list\_bot\_groups    | 可选 page、size                                                   | 只读：查询所在群，page 默认1、最大1000000；size 默认20、最大100 |
+| list\_group\_members | groupId；可选 page、size                                           | 只读：分页获取成员基本信息，需成员列表授权，包含隐藏成员                |
+| get\_group\_info     | groupId                                                        | 只读：查询群资料、封禁状态和当前机器人管理权限                     |
+| list\_group\_tags    | groupId                                                        | 查询群标签                                       |
+| set\_board           | recvId, recvType, contentType, content；可选 memberId, expireTime | 设置会话看板，文本、Markdown 或 HTML                   |
+| dismiss\_board       | recvId, recvType；可选 memberId                                   | 撤销相同范围的看板                                   |
+| mute\_group\_member  | groupId, userId, gag                                           | 禁言秒数：600、3600、21600、43200；0解除，-1永久          |
+| create\_group\_tag   | groupId, tag；可选 color, desc, sort                              | 创建标签                                        |
+| update\_group\_tag   | groupId, tag, color, desc, sort；可选 newTag                      | 完整更新标签属性                                    |
+| delete\_group\_tag   | groupId, tag                                                   | 删除标签                                        |
+| assign\_group\_tag   | groupId, tag, userId                                           | 为群成员关联标签                                    |
+| unassign\_group\_tag | groupId, tag, userId                                           | 取消成员标签关联                                    |
+
+标签名称最多9个字符；颜色为空字符串或 `#RRGGBB`。
+更新标签时 color、desc、sort 必须显式提供，避免遗漏参数清空属性。
+禁言和标签管理需要群内赋予机器人相应权限。
+看板 memberId 省略时作用于整个会话，指定时作用于该群成员；撤销时需使用相同范围。
+
+调用例子：
+
+```json
+{"name":"mute_group_member","arguments":{"groupId":"群ID","userId":"用户ID","gag":600}}
 ```
 
-响应体：
+```json
+{"name":"create_group_tag","arguments":{"groupId":"群ID","tag":"管理员","color":"#FF8800","desc":"管理团队","sort":0}}
+```
 
-```JSONC
+recvType 为 group 或 user；contentType 为 text 或 markdown。
+notifyLevel 为 0（不提醒）、1（提醒）、2（提醒并推送），默认 0。
+list\_messages 沿用原 API 的倒序及锚点包含规则，最终结果不超过 limit。
+使用结果中最旧的消息 ID 继续查询时，客户端应按消息 ID 去重。
+现有历史可见性、群关系、操作权限、封禁检查及限流规则仍然生效。
+
+成功结果包含原 API 的 code/msg/data，并同时返回 structuredContent 和 JSON 文本。
+业务失败设置 isError=true；无效凭证返回 HTTP 401。
+发送没有新增幂等保证，超时后重试前应确认是否已经发送。
+
+## 新增成员管理工具 \[#新增成员管理工具]
+
+| 工具                         | 必填参数            | 行为                    |
+| -------------------------- | --------------- | --------------------- |
+| remove\_group\_member      | groupId, userId | 移除群成员，需要移除成员权限，不能移除群主 |
+| set\_group\_message\_types | groupId, type   | 设置群消息类型限制，需要编辑群信息权限   |
+| remove\_bot\_follower      | userId          | 移除该用户对当前机器人的关注关系      |
+
+set\_group\_message\_types 的 type 沿用开放 API，为英文逗号分隔字符串，不含空格。
+支持 text,image,markdown,file,post,expression,html,video,audio,liveAudio；
+传空字符串清除限制。type 必须显式提供，避免遗漏参数误清除限制。
+remove\_bot\_follower 沿用现有 GET API，并在请求 JSON 正文中传 userId。
+
+```json
+{"name":"remove_group_member","arguments":{"groupId":"群ID","userId":"用户ID"}}
+```
+
+```json
+{"name":"set_group_message_types","arguments":{"groupId":"群ID","type":"text,image"}}
+```
+
+```json
+{"name":"remove_bot_follower","arguments":{"userId":"用户ID"}}
+```
+
+## 客户端配置 \[#客户端配置]
+
+在支持远程 MCP 和自定义请求头的客户端中添加以下连接：
+
+| 配置项   | 内容                                                             |
+| ----- | -------------------------------------------------------------- |
+| 名称    | 云湖机器人                                                          |
+| 传输类型  | Streamable HTTP                                                |
+| URL   | <https://chat-go.jwzhd.com/mcp> |
+| 请求头名称 | Authorization                                                  |
+| 请求头值  | Bearer 你的机器人token                                              |
+
+支持以下配置结构的客户端可参考此示例，字段以具体客户端要求为准：
+
+```json
 {
-  "code": 1, // 请求状态码，1为正常
-  "data": {
-    "successCount": 1, // 成功发送数量
-    "successList": [
-      {
-        "msgId": "123123123123123123123", // 信息ID
-        "recvId": "123", // 目标对象ID
-        "recvType": "user" // 目标对象类别，user-用户，group-群聊
+  "mcpServers": {
+    "yhchat-bot": {
+      "url": "https://chat-go.jwzhd.com/mcp",
+      "headers": {
+        "Authorization": "Bearer 你的机器人token"
       }
-      // ...
-    ]
-  },
-  "msg": "success" // 返回消息
-}
-```
-
-## 机器人流式发送信息
-
-```http
-POST /open-apis/v1/bot/send-stream?token={机器人token}&recvId={对象ID}&recvType={目标对象类别，user-用户，group-群聊}&contentType={信息类别，text-文本信息，markdown-Markdown信息}
-```
-
-请求头:
-
-| 名称 | 数值 | 必须 | 备注 |
-| ---- | ---- | ---- | ---- |
-| Transfer-Encoding | chunked | 是 | 使用分块传输编码 |
-
-请求体：
-
-```text
-{data-binary/二进制文本数据，此处直接传入文本}
-```
-
-响应体：
-
-```JSONC
-{
-  "code": 1, // 请求状态码，1为正常
-  "data": {
-    "messageInfo": {
-    "msgId": "123123123123123123123", // 信息ID
-    "recvId": "123", // 目标对象
-    "recvType": "user" // 目标对象类别，user-用户，group-群聊
-   }
-  },
-  "msg": "success" // 返回消息
-}
-```
-
-代码示例：
-
-```go
-    // 创建请求
-    req, err := http.NewRequest("POST", "https://chat-go.jwzhd.com/open-apis/v1/bot/send-stream?token=xxxx&recvId=123&recvType=user&contentType=text", nil)
-    if err != nil {
-        fmt.Println("Error creating request:", err)
-        return
     }
-
-    // 创建一个管道，用于流式传输数据
-    pr, pw := io.Pipe()
-
-    // 启动一个 goroutine 来写入数据
-    go func() {
-        defer pw.Close()
-        for i := 0; i < 15; i++ {
-            data := fmt.Sprintf("Message %d", i)
-            pw.Write([]byte(data))
-            time.Sleep(1 * time.Second) // 模拟延迟
-        }
-    }()
-
-    // 将管道的读取器作为请求的主体
-    req.Body = pr
-
-    // 发送请求
-    resp, err := client.Do(req)
-    if err != nil {
-        panic(err)
-    }
-    defer resp.Body.Close()
-
-    // 读取响应
-    responseBody, err := io.ReadAll(resp.Body)
-    if err != nil {
-        fmt.Println("Error reading response:", err)
-        return
-    }
-    fmt.Println("Response:", string(responseBody))
-```
-
-## 机器人编辑信息
-
-```http
-POST /open-apis/v1/bot/edit?token={机器人token}
-```
-
-请求体：
-
-```JSONC
-{
-  "msgId": "123123123123123", // 目标信息ID
-  "recvId": "123", // 目标对象ID
-  "recvType": "user", // 目标对象类别，user-用户，group-群聊
-  "contentType": "text", // 信息类别，text-文本信息，image-图片信息，video-视频信息，file-文件信息，markdown-Markdown信息，html-HTML信息
-  "content": {
-    "text": "测试消息文本" // 消息文本
   }
 }
 ```
 
-响应体：
+连接后可直接告诉 AI：
 
-```JSONC
+* 查询群 ID 为 `123456` 的最近 20 条消息并整理讨论内容。
+* 给群 `123456` 发送 Markdown 消息“**通知**：明天上午十点开会”，不提醒成员。
+* 为群 `123456` 创建标签“管理员”，颜色为 `#FF8800`。
+* 将群 `123456` 中用户 `654321` 禁言十分钟。
+
+可先用 list\_bot\_groups 获取机器人所在群及群 ID，再用 get\_group\_info 检查群资料和当前机器人权限。当前没有群名称搜索工具；用户操作仍需准确的用户 ID。
+重置机器人 token 后需要更新客户端凭证。
+
+## HTTP 调试 \[#http-调试]
+
+所有工具均通过 `/mcp` 的 JSON-RPC 请求调用；不需要直接请求各工具对应的 REST 路径。
+下面使用当前无状态服务查询工具列表：
+
+```bash
+export MCP_URL='https://chat-go.jwzhd.com/mcp'
+export BOT_TOKEN='你的机器人token'
+
+curl "$MCP_URL" \
+  -H "Authorization: Bearer $BOT_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  --data-binary '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+查询最近消息：
+
+```bash
+curl "$MCP_URL" \
+  -H "Authorization: Bearer $BOT_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  --data-binary '{
+    "jsonrpc":"2.0",
+    "id":2,
+    "method":"tools/call",
+    "params":{
+      "name":"list_messages",
+      "arguments":{"recvId":"你的群ID","recvType":"group","limit":20}
+    }
+  }'
+```
+
+以下示例为 tools/call 的 params，可用相同方式放入 JSON-RPC 请求：
+
+```json
 {
-  "code": 1, // 请求状态码，1为正常
-  "data": {
-    "successCount": 1 // 成功编辑数量
+  "name":"set_board",
+  "arguments":{
+    "recvId":"你的群ID",
+    "recvType":"group",
+    "contentType":"html",
+    "content":"<b>会议通知</b>",
+    "expireTime":1800000000
+  }
+}
+```
+
+```json
+{
+  "name":"update_group_tag",
+  "arguments":{
+    "groupId":"你的群ID",
+    "tag":"管理员",
+    "newTag":"管理团队",
+    "color":"#FF8800",
+    "desc":"负责群内管理",
+    "sort":0
+  }
+}
+```
+
+## 权限与错误处理 \[#权限与错误处理]
+
+* 所有 ID 为字符串；机器人须加入目标群，私聊用户须已添加机器人。
+* 禁言需要机器人具有禁言权限；移除群成员需要移除成员权限，且不能移除群主。
+* 群标签修改需要标签管理权限；群消息类型限制需要编辑群信息权限。
+* 消息查询受群历史可见性限制；消息编辑须匹配机器人发送者与目标会话。
+* HTTP 401 表示凭证无效或已撤销；工具返回 isError 为 true 时，查看 content 或 structuredContent 中的业务错误。
+* code 为 1 表示业务成功；1002 为参数错误，1003 为未授权，1004 为机器人封禁，1005 为会话封禁，1007 为限流；其他失败可能返回 -1。
+
+详见[服务端错误码](./server-error-codes)。查询每次最多100条；分页时按消息ID去重。
+当前发送和编辑工具仅接受 text、markdown；HTML 目前用于 set\_board，不能据此推断 send\_message 也支持 HTML。
+当前没有媒体上传、批量发送、全局看板和流式发送工具。
+自建服务需将 `/mcp` 转发至应用并保留 Authorization 请求头。
+
+## 查询机器人与群信息 \[#查询机器人与群信息]
+
+三个工具均为只读，凭证沿用 Authorization 头，不要传入 token 或 botId 参数。
+
+```json
+{"name":"get_bot_info","arguments":{}}
+```
+
+```json
+{"name":"list_bot_groups","arguments":{"page":1,"size":20}}
+```
+
+```json
+{"name":"get_group_info","arguments":{"groupId":"123456"}}
+```
+
+get\_bot\_info 仅返回当前机器人；list\_bot\_groups 仅列出机器人当前已加入且未解散的群。
+get\_group\_info 不要求管理权限，但机器人须仍在目标群中，且群未解散。
+返回的 permissions 包含编辑群信息、禁言、移除成员、标签管理和获取成员列表五项权限，数值为 0/1。
+msgTypeLimit 为逗号分隔的数字 ID，空字符串表示无限制，与 set\_group\_message\_types 的英文类型参数不同。
+停用或封禁状态不影响这三个只读工具查询；实际写操作仍执行原有业务校验。
+
+完整返回字段见[获取机器人信息](/bot-management/bot-info)、
+[获取机器人所在群列表](/bot-management/bot-groups)和[获取群信息](/group-management/group-info)。
+
+## 查询群成员列表 \[#查询群成员列表]
+
+list\_group\_members 为只读工具。
+群主或管理员须在群内机器人权限管理中开启“允许获取群成员列表”（allowGetGroupMembers），默认关闭。
+开启后即使群设置隐藏成员，机器人也可读取完整名单；关闭后后续请求被拒绝，退出后重新加入需重新授权。
+仅有禁言、移除成员等权限不足以读取成员列表。
+
+```json
+{"name":"list_group_members","arguments":{"groupId":"123456","page":1,"size":20}}
+```
+
+page 默认1，范围1–1000000；size 默认20，范围1–100。
+返回 list、total、page、size；每位成员仅包含 userId、nickname、groupNickname、avatarUrl、userLevel。
+未获得授权或群不可访问返回1003；此工具已接入限流，触发时返回1007。
+详见[获取群成员列表](/group-management/group-members)。
+
+---
+
+---
+url: /api/bot/信息管理/代码实例.md
+---
+# 代码示例 (/message-management/code-examples)
+
+# 发送消息各语言代码示例 \[#发送消息各语言代码示例]
+
+### Python代码示例 \[#python代码示例]
+
+```python
+import requests
+import json
+
+url = "https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx"
+
+payload = json.dumps({
+  "recvId": "7058262",
+  "recvType": "user",
+  "contentType": "text",
+  "content": {
+    "text": "这里是消息内容"
+  }
+})
+headers = {
+  'Content-Type': 'application/json'
+}
+
+response = requests.request("POST", url, headers=headers, data=payload)
+
+print(response.text)
+
+```
+
+### PHP代码示例 \[#php代码示例]
+
+```php
+<?php
+
+$curl = curl_init();
+
+curl_setopt_array($curl, array(
+  CURLOPT_URL => 'https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx',
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_ENCODING => '',
+  CURLOPT_MAXREDIRS => 10,
+  CURLOPT_TIMEOUT => 0,
+  CURLOPT_FOLLOWLOCATION => true,
+  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+  CURLOPT_CUSTOMREQUEST => 'POST',
+  CURLOPT_POSTFIELDS =>'{
+    "recvId": "7058262",
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容"
+    }
+}',
+  CURLOPT_HTTPHEADER => array(
+    'Content-Type: application/json'
+  ),
+));
+
+$response = curl_exec($curl);
+
+curl_close($curl);
+echo $response;
+
+```
+
+### Golang \[#golang]
+
+```go
+package main
+
+import (
+  "fmt"
+  "strings"
+  "net/http"
+  "io/ioutil"
+)
+
+func main() {
+
+  url := "https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx"
+  method := "POST"
+
+  payload := strings.NewReader(`{
+    "recvId": "7058262",
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容"
+    }
+}`)
+
+  client := &http.Client {
+  }
+  req, err := http.NewRequest(method, url, payload)
+
+  if err != nil {
+    fmt.Println(err)
+    return
+  }
+  req.Header.Add("Content-Type", "application/json")
+
+  res, err := client.Do(req)
+  if err != nil {
+    fmt.Println(err)
+    return
+  }
+  defer res.Body.Close()
+
+  body, err := ioutil.ReadAll(res.Body)
+  if err != nil {
+    fmt.Println(err)
+    return
+  }
+  fmt.Println(string(body))
+}
+```
+
+### Java \[#java]
+
+```go
+OkHttpClient client = new OkHttpClient().newBuilder()
+  .build();
+MediaType mediaType = MediaType.parse("application/json");
+RequestBody body = RequestBody.create(mediaType, 
+"{\"recvId\": \"7058262\",\"recvType\": \"user\",\"contentType\": \"text\",
+\"content\": {\"text\": \"这里是消息内容\"}}"
+);
+Request request = new Request.Builder()
+  .url("https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx")
+  .method("POST", body)
+  .addHeader("Content-Type", "application/json")
+  .build();
+Response response = client.newCall(request).execute();
+```
+
+### JavaScript \[#javascript]
+
+```javascript
+var myHeaders = new Headers();
+myHeaders.append("Content-Type", "application/json");
+
+var raw = JSON.stringify({
+  "recvId": "7058262",
+  "recvType": "user",
+  "contentType": "text",
+  "content": {
+    "text": "这里是消息内容"
+  }
+});
+
+var requestOptions = {
+  method: 'POST',
+  headers: myHeaders,
+  body: raw,
+  redirect: 'follow'
+};
+
+fetch("https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx", requestOptions)
+  .then(response => response.text())
+  .then(result => console.log(result))
+  .catch(error => console.log('error', error));
+```
+
+### cURL \[#curl]
+
+```bash
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "recvId": "7058262",
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容"
+    }
+}'
+```
+
+### NodeJs Axios \[#nodejs-axios]
+
+```javascript
+var axios = require('axios');
+var data = JSON.stringify({
+  "recvId": "7058262",
+  "recvType": "user",
+  "contentType": "text",
+  "content": {
+    "text": "这里是消息内容"
+  }
+});
+
+var config = {
+  method: 'post',
+  url: 'https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxx',
+  headers: { 
+    'Content-Type': 'application/json'
   },
-  "msg": "success" // 返回消息
+  data : data
+};
+
+axios(config)
+.then(function (response) {
+  console.log(JSON.stringify(response.data));
+})
+.catch(function (error) {
+  console.log(error);
+});
+```
+
+---
+
+---
+url: /api/bot/信息管理/媒体上传/图片上传.md
+---
+# 图片上传 (/message-management/media-upload/image-upload)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/image/upload?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location 'https://chat-go.jwzhd.com/open-apis/v1/image/upload?token=xxxxxxxxxx' \
+--form 'image=@"D:\\image\\aaa\\bbb.png"'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "multipart/form-data;"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段    | 类型   | 是否必填 | 说明                         |
+| ----- | ---- | ---- | -------------------------- |
+| image | file | 是    | 图片内容，仅限单个图片，上传图片大小不超过 10MB |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 完整示例 \[#完整示例]
+
+#### 图片上传响应示例 \[#图片上传响应示例]
+
+```json
+{
+    "code": 1,
+    "data": {
+        "imageKey": "xxxxxxxxxxxx"
+    },
+    "msg": "success"
 }
 ```
 
-## 机器人撤回信息
+### Python 代码示例 \[#python-代码示例]
 
-```http
-POST /open-apis/v1/bot/recall?token={机器人token}
+```python
+import requests
+
+url = "https://chat-go.jwzhd.com/open-apis/v1/image/upload?token=xxxxxx"
+
+files=[
+  ('image',open('6bca4389875743205502a57bb90fcad0.gif','rb'))
+]
+
+response = requests.request("POST", url, files=files)
+print(response.text)
 ```
 
-请求体：
+---
 
-```JSONC
+---
+url: /api/bot/信息管理/媒体上传/文件上传.md
+---
+# 文件上传 (/message-management/media-upload/file-upload)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/file/upload?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location 'https://chat-go.jwzhd.com/open-apis/v1/file/upload?token=xxxxxxxxxx' \
+--form 'file=@"D:\\file\\aaa\\bbb.txt"'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "multipart/form-data;"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段   | 类型   | 是否必填 | 说明                         |
+| ---- | ---- | ---- | -------------------------- |
+| file | file | 是    | 文件内容，仅限单个文件，上传文件大小不超过 20MB |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 完整示例 \[#完整示例]
+
+#### 图片上传响应示例 \[#图片上传响应示例]
+
+```json
 {
-  "msgId": "123123123123123", // 目标信息ID
-  "chatId": "123", // 目标对象ID
-  "chatType": "user" // 目标对象类别，user-用户，group-群聊
+    "code": 1,
+    "data": {
+        "fileKey": "xxxxxxxxxxxx"
+    },
+    "msg": "success"
 }
 ```
 
-响应体：
+### Python 代码示例 \[#python-代码示例]
 
-```JSONC
+```python
+import requests
+
+url = "https://chat-go.jwzhd.com/open-apis/v1/file/upload?token=xxxxxx"
+
+files=[
+  ('file',open('6bca4389875743205502a57bb90fcad0.txt','rb'))
+]
+
+response = requests.request("POST", url, files=files)
+print(response.text)
+```
+
+---
+
+---
+url: /api/bot/信息管理/媒体上传/视频上传.md
+---
+# 视频上传 (/message-management/media-upload/video-upload)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/video/upload?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location 'https://chat-go.jwzhd.com/open-apis/v1/video/upload?token=xxxxxxxxxx' \
+--form 'video=@"D:\\video\\aaa\\bbb.mp4"'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "multipart/form-data;"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段    | 类型   | 是否必填 | 说明                         |
+| ----- | ---- | ---- | -------------------------- |
+| video | file | 是    | 视频内容，仅限单个视频，上传视频大小不超过 20MB |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 完整示例 \[#完整示例]
+
+#### 图片上传响应示例 \[#图片上传响应示例]
+
+```json
 {
-  "code": 1, // 请求状态码，1为正常
-  "msg": "success" // 返回消息
+    "code": 1,
+    "data": {
+        "videoKey": "xxxxxxxxxxxx"
+    },
+    "msg": "success"
 }
 ```
 
-## 机器人获取信息列表
+### Python 代码示例 \[#python-代码示例]
 
-```http
-POST /open-apis/v1/bot/messages?token={机器人token}&chat-id={目标信息ID}&chat-type={目标对象类别，user-用户，group-群聊}&message-id={消息ID，不填时可以配合before参数返回最近的N条消息}&after={指定消息ID后N条，默认0条}&before={指定消息ID前N条，默认0条}
+```python
+import requests
+
+url = "https://chat-go.jwzhd.com/open-apis/v1/video/upload?token=xxxxxx"
+
+files=[
+  ('video',open('6bca4389875743205502a57bb90fcad0.mp4','rb'))
+]
+
+response = requests.request("POST", url, files=files)
+print(response.text)
 ```
 
-响应体：
+---
 
-```JSONC
+---
+url: /api/bot/信息管理/撤回消息.md
+---
+# 撤回消息 (/message-management/recall-message)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/recall?token=xxxxxxxxxx`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/recall?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "msgId": "xxxxxxx",
+    "chatId": "7058262",
+    "chatType": "user"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段       | 类型     | 是否必填 | 说明                           |
+| -------- | ------ | ---- | ---------------------------- |
+| msgId    | string | 是    | 消息ID                         |
+| chatId   | string | 是    | 消息对象ID，用户: userId 群: groupId |
+| chatType | string | 是    | 消息对象类型，用户: user 群: group     |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+---
+
+---
+url: /api/bot/信息管理/机器人发送消息.md
+---
+# 机器人发送消息 (/message-management/send-message)
+
+# 机器人发送消息 \[#机器人发送消息]
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/send?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "recvId": "7058262",
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容"
+    }
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段          | 类型        | 是否必填 | 说明                                                                                              |
+| ----------- | --------- | ---- | ----------------------------------------------------------------------------------------------- |
+| recvId      | string    | 是    | 接收消息对象ID 用户: userId群: groupId                                                       |
+| recvType    | string    | 是    | 接收对象类型 用户: user群: group                                                             |
+| contentType | string    | 是    | 消息类型，取值如下text\image\video\file\markdown\html （[html支持标签](https://www.yhchat.com/c/p/863)） |
+| content     | Content对象 | 是    | 消息对象                                                                                            |
+| parentId    | string    | 否    | 引用消息 ID                                                                                         |
+
+##### Content对象 \[#content对象]
+
+contentType为text
+
+| 字段      | 类型         | 是否必填 | 说明                                                                                                 |
+| ------- | ---------- | ---- | -------------------------------------------------------------------------------------------------- |
+| text    | string     | 是    | 消息正文                                                                                               |
+| buttons | Button对象列表 | 否    | 消息中包括button                                                                                        |
+| at      | string列表   | 否    | @提醒指定用户（仅 `recvType` 为 `group` 时生效），传值为用户 userId 列表被 @ 的用户会收到通知，客户端会将 `text` 中对应的 `@昵称` 高亮显示 |
+
+contentType为image
+
+| 字段       | 类型         | 是否必填 | 说明                                                  |
+| -------- | ---------- | ---- | --------------------------------------------------- |
+| imageKey | string     | 是    | 图片Key, 通过[图片上传](./media-upload/image-upload.md)接口获得 |
+| buttons  | Button对象列表 | 否    | 消息中包括button                                         |
+
+contentType为markdown
+
+| 字段      | 类型         | 是否必填 | 说明                                                                                                 |
+| ------- | ---------- | ---- | -------------------------------------------------------------------------------------------------- |
+| text    | string     | 是    | markdown字符串                                                                                        |
+| buttons | Button对象列表 | 否    | 消息中包括button                                                                                        |
+| at      | string列表   | 否    | @提醒指定用户（仅 `recvType` 为 `group` 时生效），传值为用户 userId 列表被 @ 的用户会收到通知，客户端会将 `text` 中对应的 `@昵称` 高亮显示 |
+
+contentType为file
+
+| 字段      | 类型         | 是否必填 | 说明                |
+| ------- | ---------- | ---- | ----------------- |
+| fileKey | string     | 是    | 文件Key, 通过文件上传接口获得 |
+| buttons | Button对象列表 | 否    | 消息中包括button       |
+
+contentType为video
+
+| 字段       | 类型         | 是否必填 | 说明                |
+| -------- | ---------- | ---- | ----------------- |
+| videoKey | string     | 是    | 视频Key, 通过视频上传接口获得 |
+| buttons  | Button对象列表 | 否    | 消息中包括button       |
+
+##### Button对象 \[#button对象]
+
+| 字段         | 类型     | 是否必填 | 说明                                                     |
+| ---------- | ------ | ---- | ------------------------------------------------------ |
+| text       | string | 是    | 按钮上的文字                                                 |
+| actionType | int    | 是    | 1: 跳转URL2: 复制3: 点击汇报                       |
+| url        | string | 否    | 当actionType为1时使用                                       |
+| value      | string | 否    | 当actionType为2时，该值会复制到剪贴板当actionType为3时，该值会发送给订阅端 |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 完整示例 \[#完整示例]
+
+#### 发送文本消息请求示例 \[#发送文本消息请求示例]
+
+```json
 {
-  "code": 1, // 请求状态码，1为正常
+    "recvId": "7058262",
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容",
+        "buttons": [
+            [
+                {
+                    "text": "复制",
+                    "actionType": 2,
+                    "value": "xxxx"
+                },
+                {
+                    "text": "点击跳转",
+                    "actionType": 1,
+                    "url": "http://www.baidu.com"
+                }
+            ]
+        ]
+    }
+}
+```
+
+#### 发送群消息并 @ 指定成员请求示例 \[#发送群消息并--指定成员请求示例]
+
+```json
+{
+    "recvId": "8888888",
+    "recvType": "group",
+    "contentType": "text",
+    "content": {
+        "text": "@张三 @李四 请查看最新通知",
+        "at": ["7058262", "7058263"]
+    }
+}
+```
+
+**说明：**
+
+* `at` 字段传的是被 @ 用户的 `userId` 列表，不是昵称
+* `text` 中需自行写入 `@昵称` 文本，客户端会根据 `at` 中的 userId 匹配并高亮显示
+* 被 @ 的用户会收到消息通知，仅在 `recvType` 为 `group` 时生效
+* `at` 中的 userId 必须为该群成员，否则不会触发通知
+
+---
+
+---
+url: /api/bot/信息管理/机器人批量发送消息.md
+---
+# 机器人批量发送消息 (/message-management/batch-send-message)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/batch_send?token=xxxxxxxxxx`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/batch_send?token=xxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "recvIds": ["7058262", "7058263"],
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容"
+    }
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段          | 类型        | 是否必填 | 说明                                           |
+| ----------- | --------- | ---- | -------------------------------------------- |
+| recvIds     | list      | 是    | 接收消息对象ID 用户: userIds群: groupIds  |
+| recvType    | string    | 是    | 接收对象类型 用户: user群: group          |
+| contentType | string    | 是    | 消息类型，取值如下text\image\file\markdown\html |
+| content     | Content对象 | 是    | 消息对象                                         |
+
+##### Content对象 \[#content对象]
+
+contentType为text
+
+| 字段      | 类型         | 是否必填 | 说明          |
+| ------- | ---------- | ---- | ----------- |
+| text    | string     | 是    | 消息正文        |
+| buttons | Button对象列表 | 否    | 消息中包括button |
+
+contentType为image
+
+| 字段       | 类型         | 是否必填 | 说明                                                  |
+| -------- | ---------- | ---- | --------------------------------------------------- |
+| imageKey | string     | 是    | 图片Key, 通过[图片上传](./media-upload/image-upload.md)接口获得 |
+| buttons  | Button对象列表 | 否    | 消息中包括button                                         |
+
+contentType为markdown
+
+| 字段      | 类型         | 是否必填 | 说明          |
+| ------- | ---------- | ---- | ----------- |
+| text    | string     | 是    | markdown字符串 |
+| buttons | Button对象列表 | 否    | 消息中包括button |
+
+contentType为file
+
+| 字段       | 类型         | 是否必填 | 说明          |
+| -------- | ---------- | ---- | ----------- |
+| fileName | string     | 是    | 文件名         |
+| fileUrl  | string     | 是    | 文件URL       |
+| buttons  | Button对象列表 | 否    | 消息中包括button |
+
+##### Button对象 \[#button对象]
+
+| 字段         | 类型     | 是否必填 | 说明                                                     |
+| ---------- | ------ | ---- | ------------------------------------------------------ |
+| text       | string | 是    | 按钮上的文字                                                 |
+| actionType | int    | 是    | 1: 跳转URL2: 复制3: 点击汇报                       |
+| url        | string | 否    | 当actionType为1时使用                                       |
+| value      | string | 否    | 当actionType为2时，该值会复制到剪贴板当actionType为3时，该值会发送给订阅端 |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 完整示例 \[#完整示例]
+
+#### 批量发送文本消息请求示例 \[#批量发送文本消息请求示例]
+
+```json
+{
+    "recvIds": ["7058262", "7058263"],
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容",
+        "buttons": [
+            [
+                {
+                    "text": "复制",
+                    "actionType": 2,
+                    "value": "xxxx"
+                },
+                {
+                    "text": "点击跳转",
+                    "actionType": 1,
+                    "url": "http://www.baidu.com"
+                }
+            ]
+        ]
+    }
+}
+```
+
+---
+
+---
+url: /api/bot/信息管理/流式消息.md
+---
+# 流式消息 (/message-management/stream-message)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/send-stream?token=xxxxxxxxxx`
+
+### 技术原理 \[#技术原理]
+
+```
+流式传输消息采用分块传输编码（Chunked transfer encoding）技术。
+请求头中需要设置`Transfer-Encoding: chunked`，表示使用分块传输编码。
+```
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location 'https://chat-go.jwzhd.com/open-apis/v1/bot/send-stream?token=xxxx&recvId=7058262&recvType=user&contentType=text' \
+--header 'Transfer-Encoding: chunked' \
+--header 'Content-Type: text/plain' \
+--data-binary '@/Users/feng/Downloads/1.txt'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Transfer-Encoding: "chunked"
+```
+
+### 请求URL参数 \[#请求url参数]
+
+| 字段          | 类型     | 是否必填 | 说明                                        |
+| ----------- | ------ | ---- | ----------------------------------------- |
+| recvId      | string | 是    | 接收消息对象ID 用户: userId群: groupId |
+| recvType    | string | 是    | 接收对象类型 用户: user群: group       |
+| contentType | string | 是    | 消息类型，取值如下text\markdown              |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 完整示例 \[#完整示例]
+
+#### 响应内容示例 \[#响应内容示例]
+
+```json
+{
+    "code": 1,
+    "data": {
+        "messageInfo": {
+            "msgId": "xxxxxxxxxxxxxxxxx",
+            "recvId": "7058262",
+            "recvType": "user"
+        }
+    },
+    "msg": "success"
+}
+```
+
+### 代码示例 \[#代码示例]
+
+#### Golang代码示例 \[#golang代码示例]
+
+```go
+	// 创建请求
+	req, err := http.NewRequest("POST", "https://chat-go.jwzhd.com/open-apis/v1/bot/send-stream?token=xxxx&recvId=7058262&recvType=user&contentType=text", nil)
+	if err != nil {
+		fmt.Println("Error creating request:", err)
+		return
+	}
+
+	// 创建一个管道，用于流式传输数据
+	pr, pw := io.Pipe()
+
+	// 启动一个 goroutine 来写入数据
+	go func() {
+		defer pw.Close()
+		for i := 0; i < 15; i++ {
+			data := fmt.Sprintf("Message %d", i)
+			pw.Write([]byte(data))
+			time.Sleep(1 * time.Second) // 模拟延迟
+		}
+	}()
+
+	// 将管道的读取器作为请求的主体
+	req.Body = pr
+
+	// 发送请求
+	resp, err := client.Do(req)
+	if err != nil {
+		panic(err)
+	}
+	defer resp.Body.Close()
+
+	// 读取响应
+	responseBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		fmt.Println("Error reading response:", err)
+		return
+	}
+	fmt.Println("Response:", string(responseBody))
+```
+
+---
+
+---
+url: /api/bot/信息管理/消息列表.md
+---
+# 消息列表 (/message-management/message-list)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`GET`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location 'https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxx&chat-id=xxxx&chat-type=group&message-id=dad25257f71f41098f733a5079183080&before=2'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段         | 类型     | 是否必填 | 说明                                            |
+| ---------- | ------ | ---- | --------------------------------------------- |
+| chat-id    | string | 是    | 获取消息对象ID 用户: 使用userId群: 使用groupId |
+| chat-type  | string | 是    | 获取消息对象类型 用户: user群: group         |
+| message-id | string | 否    | 消息ID，不填时可以配合before参数返回最近的N条消息                 |
+| before     | int    | 否    | 指定消息ID前N条，默认0条                                |
+| after      | int    | 否    | 指定消息ID后N条，默认0条                                |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |   |
+| ---- | ------ | ----------- | - |
+| code | int    | 响应代码        |   |
+| msg  | string | 响应信息，包括异常信息 |   |
+| data | Object | 返回数据        |   |
+
+### 请求示例 \[#请求示例-1]
+
+```
+// 获取群ID【xxx】中最新 10 条消息，共返回 10 条消息
+https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxxx&chat-id=xxx&chat-type=group&before=10
+
+// 获取群ID【xxx】中消息 ID【xxxx】前 10 条消息，共返回 11 条消息
+https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxxx&chat-id=xxx&chat-type=group&message-id=xxxx&before=10
+
+// 获取群ID【xxx】中消息 ID【xxxx】后 10 条消息，共返回 11 条消息
+https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxxx&chat-id=xxx&chat-type=group&message-id=xxxx&after=10
+
+// 获取群ID【xxx】中消息 ID【xxxx】前后各 10 条消息，共返回 21 条消息
+https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxxx&chat-id=xxx&chat-type=group&message-id=xxxx&before=10&after=10
+
+// 获取用户ID【xxx】中消息 ID【xxxx】前 10 条消息，共返回 11 条消息
+https://chat-go.jwzhd.com/open-apis/v1/bot/messages?token=xxxxx&chat-id=xxx&chat-type=user&message-id=xxxx&before=10
+```
+
+### 响应示例 \[#响应示例]
+
+```
+{
+    "code": 1,
+    "data": {
+        "list": [
+            {
+                "msgId": "dad25257f71f41098f733a5079183080",
+                "parentId": "",
+                "senderId": "7999713",
+                "senderType": "user",
+                "senderNickname": "NH₃·H₂O",
+                "contentType": "markdown",
+                "content": {
+                    "text": "#不要潜水快来嗨皮啊"
+                },
+                "sendTime": 1709102439694,
+                "commandName": "",
+                "commandId": 0
+            },
+            {
+                "msgId": "672d5171b9474c7e870ac311361ac85b",
+                "parentId": "",
+                "senderId": "8380181",
+                "senderType": "user",
+                "senderNickname": "梵高",
+                "contentType": "text",
+                "content": {
+                    "text": "是在潜水"
+                },
+                "sendTime": 1708751609482,
+                "commandName": "",
+                "commandId": 0
+            }
+        ],
+        "total": 2
+    },
+    "msg": "success"
+}
+```
+
+---
+
+---
+url: /api/bot/信息管理/编辑消息.md
+---
+# 编辑消息 (/message-management/edit-message)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/edit?token=xxxxxxxxxx`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/edit?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "msgId": "xxxxxxx",
+    "recvId": "7058262",
+    "recvType": "user",
+    "contentType": "text",
+    "content": {
+        "text": "这里是消息内容"
+    }
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段          | 类型        | 是否必填 | 说明                                              |
+| ----------- | --------- | ---- | ----------------------------------------------- |
+| msgId       | string    | 是    | 消息ID                                            |
+| recvId      | string    | 是    | 接收消息对象ID，用户: userId 群: groupId  需与原消息保持一致 |
+| recvType    | string    | 是    | 接收对象类型，用户: user 群: group  需与原消息保持一致       |
+| contentType | string    | 是    | 消息类型，取值如下text\image\file\markdown\html    |
+| content     | Content对象 | 是    | 消息对象, 具体值见发送消息                                  |
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+---
+
+---
+url: /api/bot/开发须知/开发须知.md
+---
+# 开发须知 (/)
+
+### 基础概念 \[#基础概念]
+
+在开发之前，建议优先浏览开发须知，了解平台的使用逻辑
+
+#### 机器人 \[#机器人]
+
+机器人可以理解为一个虚拟用户，可以被多个用户添加为好友。不同用户和机器人的对话是相互隔离。
+每个机器人拥有两个主要功能：
+
+1. 订阅事件功能。任何人发送到机器人的消息都可以推送到订阅URL链接，用于机器人创建者根据用户发送到机器人的消息进行回复。
+2. 通过机器人发送消息给用户。给机器人的好友用户发送或者回复消息
+
+#### 群 \[#群]
+
+群即常见的群聊功能，每个群也拥有机器人的两个功能，和机器人不同的是，不同用户发送到群的消息任何人都能看到。
+
+### 接口参数含义说明 \[#接口参数含义说明]
+
+`userId: 用户ID`
+
+`recvId: 接收消息的用户ID、群ID`
+
+`recvType: 接收类型，取值user、group`
+
+### 接口调用方式 \[#接口调用方式]
+
+平台中所有接口都是通过HTTP/HTTPS协议进行数据交互
+
+HTTP Method： `POST`、 `GET`
+
+机器人接口按对应文档传递机器人 `token`。[社区管理](/community-api) 使用云湖账号生成的 API 密钥，通过 `Authorization: Bearer <API_KEY>` 请求头鉴权。
+
+频次限制：注意每个接口有不同的频次控制
+
+### 机器人开发流程 \[#机器人开发流程]
+
+1. 在软件中创建机器人
+2. 开发订阅消息接收Web程序，将URL填入官网控制台中（系统会自动推送机器人消息到该URL）
+3. 从官网控制台中查看机器人发送消息URL
+4. 在订阅消息的Web程序中收到系统推送的消息后，根据消息内容或指令进行消息回复
+
+### 消息流转示意 \[#消息流转示意]
+
+下图展示了用户消息在你的机器人程序与云湖之间的完整流转过程：
+
+---
+
+---
+url: /api/bot/机器人信息/获取机器人信息.md
+---
+# 获取机器人信息 (/bot-management/bot-info)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/info?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`GET`
+
+### 请求参数 \[#请求参数]
+
+所有参数均放在 URL 查询字符串中，无需请求正文。
+
+| 字段    | 类型     | 是否必填 | 说明           |
+| ----- | ------ | ---- | ------------ |
+| token | string | 是    | 当前机器人的 token |
+
+### 权限与行为说明 \[#权限与行为说明]
+
+仅返回当前 token 对应的机器人，无需传入 botId。停用或封禁状态不影响此只读查询。
+
+响应不包含 token、机器人配置或创建者信息。
+
+### 请求示例 \[#请求示例]
+
+```bash
+curl --get 'https://chat-go.jwzhd.com/open-apis/v1/bot/info' \
+  --data-urlencode 'token=你的机器人token'
+```
+
+### 响应内容 \[#响应内容]
+
+| 字段                | 类型      | 说明                                                  |
+| ----------------- | ------- | --------------------------------------------------- |
+| code              | int     | 1 表示成功，其他值表示失败                                      |
+| msg               | string  | 响应说明                                                |
+| data              | Object  | 返回数据                                                |
+| data.botId        | string  | 机器人 ID                                              |
+| data.nickname     | string  | 机器人名称                                               |
+| data.avatarUrl    | string  | 头像 URL                                              |
+| data.introduction | string  | 简介                                                  |
+| data.isStop       | int64   | 停用状态：0 正常，1 停用                                      |
+| data.isBanned     | boolean | 当前是否处于封禁状态                                          |
+| data.banEndTime   | int64   | 封禁结束的 Unix 秒时间戳；永久封禁为 0；未封禁或已到期也为 0，需结合 isBanned 判断 |
+| data.banReason    | string  | 当前封禁原因；未封禁或已到期为空字符串                                 |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "botId": "987654",
+    "nickname": "示例机器人",
+    "avatarUrl": "https://example.com/bot.png",
+    "introduction": "示例机器人简介",
+    "isStop": 0,
+    "isBanned": false,
+    "banEndTime": 0,
+    "banReason": ""
+  }
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                                       |
+| ---- | ---------------------------------------- |
+| 1    | 成功                                       |
+| 1002 | token 缺失或请求参数有误                          |
+| 1003 | token 无效或对应机器人已删除；群详情查询时也表示机器人未加入该群或群不存在 |
+| -1   | 数据库查询失败，请稍后重试                            |
+
+业务结果请检查响应中的 `code`，这些业务错误仍返回 HTTP 200。
+
+---
+
+---
+url: /api/bot/机器人信息/获取机器人所在群列表.md
+---
+# 获取机器人所在群列表 (/bot-management/bot-groups)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/groups?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`GET`
+
+### 请求参数 \[#请求参数]
+
+所有参数均放在 URL 查询字符串中，无需请求正文。
+
+| 字段    | 类型     | 是否必填 | 说明                   |
+| ----- | ------ | ---- | -------------------- |
+| token | string | 是    | 当前机器人的 token         |
+| page  | int    | 否    | 页码，默认 1，范围 1–1000000 |
+| size  | int    | 否    | 每页条数，默认 20，范围 1–100  |
+
+### 权限与行为说明 \[#权限与行为说明]
+
+仅包含当前机器人仍在其中、且未解散的群。已退出或被移除的群不返回。
+
+按群内部 ID 倒序排列；total 为全部符合条件的群数量。无结果或页码超出结果范围时 list 为 \[]。当前不支持按群名称搜索。
+
+停用或封禁状态不影响此只读查询；列表可能包含封禁中的群，可通过群详情查询其状态。
+
+### 请求示例 \[#请求示例]
+
+```bash
+curl --get 'https://chat-go.jwzhd.com/open-apis/v1/bot/groups' \
+  --data-urlencode 'token=你的机器人token' \
+  --data-urlencode 'page=1' \
+  --data-urlencode 'size=20'
+```
+
+### 响应内容 \[#响应内容]
+
+| 字段                     | 类型     | 说明               |
+| ---------------------- | ------ | ---------------- |
+| code                   | int    | 1 表示成功，其他值表示失败   |
+| msg                    | string | 响应说明             |
+| data                   | Object | 返回数据             |
+| data.list              | Array  | 群列表，无结果时为空数组     |
+| data.list\[].groupId   | string | 群 ID，可用于群详情及消息接口 |
+| data.list\[].name      | string | 群名称              |
+| data.list\[].avatarUrl | string | 群头像 URL          |
+| data.total             | int64  | 符合条件的群总数         |
+| data.page              | int    | 当前页码             |
+| data.size              | int    | 每页条数             |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+  "code": 1,
+  "msg": "success",
   "data": {
     "list": [
       {
-        "msgId": "123123123123", // 信息ID
-        "parentId": "123123123123", // 引用ID
-        "senderId": "123", // 发送对象ID
-        "senderType": "user", // 发送对象类别，user-用户，bot-机器人
-        "senderNickname": "测试发送者名称", // 发送对象名称
-        "contentType": "text", // 信息类别，text-文本信息，image-图片信息，video-视频信息，file-文件信息，markdown-Markdown信息，html-HTML信息，expression-表情信息，audio-语音信息
-        "content": {
-          "text": "测试文本", // 信息文本
-          "formJson": { // 表单消息
-            "bodnzx": {
-              "id": "bodnzx", // 自定义输入项每个项的id，外层键名与内层id字段的值保持一致（键名与id值同步）
-              "label": "Radio 单选框标签", // 表单label
-              "selectIndex": 1, // 如果选中为1，未选中为-1
-              "selectValue": "分割", // 选中时的值
-              "type": "radio" // 表单类型
-            },
-            "kfumpw": {
-              "id": "kfumpw", // 自定义输入项每个项的id
-              "label": "Input 输入框标签", // 表单label
-              "type": "input", // 表单类型
-              "value": "Input 输入框默认内容"
-            },
-            "pqnhhd": {
-              "id": "pqnhhd", // 自定义输入项每个项的id
-              "label": "Select 选择器标签", // 表单label
-              "selectIndex": 0, // 如果选中为1，未选中为-1
-              "selectValue": "Select 选择器选项", // 选中时的值
-              "type": "select" // 表单类型
-            },
-            "rpzjmd": {
-              "id": "rpzjmd", // 自定义输入项每个项的id
-              "label": "Switch 开关标签", // 表单label
-              "type": "switch", // 表单类型
-              "value": false // 选中时的值
-            },
-            "uqojdl": {
-              "id": "uqojdl", // 自定义输入项每个项的id
-              "label": "textarea 多行输入框标签", // 表单label
-              "type": "textarea", // 表单类型
-              "value": "" // 选中时的值
-            }
-          },
-          "etag": "123123123123123123123123", // 媒体etag，图片/视频/语音信息都会有此项
-          "imageHeight": 123, // 图片高度
-          "imageName": "123.jpg", // 图片名称，大部分情况下可以当作图片key使用
-          "imageWidth": 123, // 图片宽度
-          "videoDuration": 123, // 视频时长
-          "videoUrl": "123.mp4", // 图片网址，大部分情况下可以当作视频key使用
-          "audioDuration": 123, // 语音时长
-          "audioUrl": "123.mps", // 语音网址，大部分情况下可以当作语音key使用
-          "at": [ // at的ID列表，可带多个
-            "1234567",
-            "9876543"
-          ],
-          "parent": "我是1名字 : 12345", // 引用消息内容
-          "buttons": [
-            [
-              {
-                "text": "测试跳转网站",
-                "actionType": 1, // 按钮类别，1-复制按钮，2-跳转按钮
-                "url": "https://www.yhchat.com/"
-              },
-              {
-                "text": "测试复制文本",
-                "actionType": 2, // 按钮类别，1-复制按钮，2-跳转按钮
-                "value": "测试被复制文本" // 被复制的文本
-              }
-            ]
-          ]
-        },
-        "sendTime": 123123123123, // 信息发送时间戳
-        "commandName": "", // 信息使用的指令名称
-        "commandId": 0 // 信息使用的指令ID
+        "groupId": "123456",
+        "name": "示例群",
+        "avatarUrl": "https://example.com/group.png"
       }
-      // ...
     ],
-    "total": 1 // 返回信息数量
-  },
-  "msg": "success" // 返回消息
+    "total": 1,
+    "page": 1,
+    "size": 20
+  }
 }
 ```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                                       |
+| ---- | ---------------------------------------- |
+| 1    | 成功                                       |
+| 1002 | token 缺失或请求参数有误                          |
+| 1003 | token 无效或对应机器人已删除；群详情查询时也表示机器人未加入该群或群不存在 |
+| -1   | 数据库查询失败，请稍后重试                            |
+
+业务结果请检查响应中的 `code`，这些业务错误仍返回 HTTP 200。
+
+---
+
+---
+url: /api/bot/看板管理/取消全部看板.md
+---
+# 取消全部看板 (/board-management/dismiss-all-boards)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/board-all-dismiss?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/board-all-dismiss?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+空
+
+### 响应内容 \[#响应内容]
+
+| 字段      | 类型     | 说明          |
+| ------- | ------ | ----------- |
+| code    | int    | 响应代码        |
+| message | string | 响应信息，包括异常信息 |
+| data    | Object | 返回数据        |
+
+---
+
+---
+url: /api/bot/看板管理/取消用户看板.md
+---
+# 取消用户看板 (/board-management/dismiss-user-board)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/board-dismiss?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/board-dismiss?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "chatId": "7058262",
+    "chatType": "user"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段           | 类型     | 是否必填 | 说明                                            |
+| ------------ | ------ | ---- | --------------------------------------------- |
+| ~~recvId~~   | string | 否    | （已弃用）接收看板对象ID，用户: userId 群: groupId           |
+| ~~recvType~~ | string | 否    | （已弃用）接收看板对象类型，用户: user 群: group               |
+| chatId       | string | 是    | 接收看板对象ID，用户: userId 群: groupId                |
+| chatType     | string | 是    | 接收 看板对象类型，用户: user 群: group                   |
+| memberId     | string | 否    | 群成员用户ID, 如果chatType为 group 时，此字段生效，为指定群成员设置看板 |
+
+### 响应内容 \[#响应内容]
+
+| 字段      | 类型     | 说明          |
+| ------- | ------ | ----------- |
+| code    | int    | 响应代码        |
+| message | string | 响应信息，包括异常信息 |
+| data    | Object | 返回数据        |
+
+---
+
+---
+url: /api/bot/看板管理/设置全局看板.md
+---
+# 设置全局看板 (/board-management/set-global-board)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/board-all?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/board-all?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "contentType": "text",
+    "content": "你好"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段          | 类型     | 是否必填 | 说明                                |
+| ----------- | ------ | ---- | --------------------------------- |
+| contentType | string | 是    | 消息类型，取值如下text\markdown\html |
+| content     | string | 是    | 内容文本                              |
+| expireTime  | int    | 否    | 过期时间的时间戳，秒级时间戳，0 为不过期             |
+
+### 响应内容 \[#响应内容]
+
+| 字段      | 类型     | 说明          |
+| ------- | ------ | ----------- |
+| code    | int    | 响应代码        |
+| message | string | 响应信息，包括异常信息 |
+| data    | Object | 返回数据        |
+
+---
+
+---
+url: /api/bot/看板管理/设置用户看板.md
+---
+# 设置用户看板 (/board-management/set-user-board)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/bot/board?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/bot/board?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "chatId": "7058262",
+    "chatType": "user",
+    "contentType": "text",
+    "content": "你好"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段           | 类型     | 是否必填 | 说明                                             |
+| ------------ | ------ | ---- | ---------------------------------------------- |
+| ~~recvId~~   | string | 否    | （已弃用）接收消息对象ID，用户: userId 群: groupId            |
+| ~~recvType~~ | string | 否    | （已弃用）接收对象类型，用户: user 群: group                  |
+| chatId       | string | 是    | 接收消息对象ID，用户: userId 群: groupId                 |
+| chatType     | string | 是    | 接收对象类型，用户: user 群: group                       |
+| memberId     | string | 否    | 群成员用户ID, 如果chatType为 group 时，此字段生效，可为指定群成员设置看板 |
+| contentType  | string | 是    | 消息类型，取值如下text\markdown\html              |
+| content      | string | 是    | 内容文本                                           |
+| expireTime   | int    | 否    | 过期时间的时间戳，秒级时间戳，0 为不过期                          |
+
+### 响应内容 \[#响应内容]
+
+| 字段      | 类型     | 说明          |
+| ------- | ------ | ----------- |
+| code    | int    | 响应代码        |
+| message | string | 响应信息，包括异常信息 |
+| data    | Object | 返回数据        |
+
+---
+
+---
+url: /api/bot/社区管理/社区管理.md
+---
+# 社区管理 (/community-api)
+
+通过社区管理 API，可以读取指定板块的文章列表和详情，也可以按账号权限提交、编辑或删除文章。读者可以看到该账号有权查看的已发布文章。
+
+## 生成 API 密钥 \[#生成-api-密钥]
+
+1. 在支持 API 密钥的云湖客户端中登录，进入「设置 → 账号管理」。桌面端在「账号与安全」分组进入「账号管理」，手机端进入账号管理后在「账号安全」分组找到「API 密钥」。
+2. 选择「生成密钥」，填写便于识别的「密钥备注名称」。
+3. 复制完整密钥，保存在服务端的环境变量或密钥管理工具中。完整密钥只在生成后显示一次，设置页的列表会显示掩码。
+4. 在请求头中加入 `Authorization: Bearer <API_KEY>`，其中 `<API_KEY>` 替换成完整密钥。
+
+一个账号可以为不同工具分别生成密钥。密钥泄露或停用某个工具时，在 API 密钥页撤销对应密钥即可。该密钥会立即失效，同一账号的其他密钥可以继续使用。
+
+以下示例使用环境变量 `YUNHU_API_KEY` 保存完整密钥。运行前请先为该变量赋值。
+
+## 获取文章列表 \[#获取文章列表]
+
+`GET https://chat-go.jwzhd.com/open-apis/v1/community/boards/{boardId}/posts`
+
+| 参数        | 位置   | 说明                                        |
+| --------- | ---- | ----------------------------------------- |
+| `boardId` | 路径   | 板块 ID，必填，正整数                              |
+| `limit`   | 查询参数 | 每页条数，可选，默认 20，范围 1–100                    |
+| `cursor`  | 查询参数 | 分页游标，可选。第一页省略，后续页使用上一页的 `data.nextCursor` |
+
+如果只知道某篇文章的分享链接，可以先获取文章详情，从响应的 `data.boardId` 得到它所属的板块 ID。
+
+### 请求示例 \[#请求示例]
+
+将 `101` 换成你要读取的板块 ID。
+
+```bash
+BOARD_ID=101
+
+curl --silent --show-error --get \
+  "https://chat-go.jwzhd.com/open-apis/v1/community/boards/${BOARD_ID}/posts" \
+  --header "Authorization: Bearer ${YUNHU_API_KEY}" \
+  --data-urlencode "limit=20"
+```
+
+### 响应与分页 \[#响应与分页]
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "posts": [
+      {
+        "postId": 123456,
+        "title": "社区文章示例",
+        "summary": "这是文章正文的开头。",
+        "contentType": 2,
+        "authorId": "654321",
+        "authorName": "示例作者",
+        "createdAt": 1797120000
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
+文章按创建时间倒序返回，同一时间的文章按文章 ID 倒序排列。`summary` 最多包含正文的前 180 个字符。需要完整正文时，用 `postId` 请求文章详情。
+
+如果 `data.nextCursor` 是字符串，就把原值作为下一次请求的 `cursor`，并继续使用同一个板块 ID。如果它为 `null`，表示已到最后一页。板块可访问但没有匹配文章时，`data.posts` 返回空数组。
+
+```bash
+NEXT_CURSOR='替换为上一页返回的 nextCursor'
+
+curl --silent --show-error --get \
+  "https://chat-go.jwzhd.com/open-apis/v1/community/boards/${BOARD_ID}/posts" \
+  --header "Authorization: Bearer ${YUNHU_API_KEY}" \
+  --data-urlencode "limit=20" \
+  --data-urlencode "cursor=${NEXT_CURSOR}"
+```
+
+## 获取文章详情 \[#获取文章详情]
+
+`GET https://chat-go.jwzhd.com/open-apis/v1/community/posts/{postId}`
+
+`postId` 是必填路径参数，取正整数。可以从文章列表的 `data.posts[].postId` 获取。如果复制的文章分享链接形如 `https://www.yhchat.com/c/p/123456`，链接末尾的 `123456` 就是文章 ID。
+
+### 请求示例 \[#请求示例-1]
+
+```bash
+POST_ID=123456
+
+curl --silent --show-error \
+  "https://chat-go.jwzhd.com/open-apis/v1/community/posts/${POST_ID}" \
+  --header "Authorization: Bearer ${YUNHU_API_KEY}"
+```
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "postId": 123456,
+    "boardId": 101,
+    "title": "社区文章示例",
+    "content": "这是文章的完整正文。\n\n**第二段**",
+    "contentType": 2,
+    "authorId": "654321",
+    "authorName": "示例作者",
+    "createdAt": 1797120000
+  }
+}
+```
+
+列表和详情中，`createdAt` 是以秒为单位的 Unix 时间戳，`authorId` 是字符串。常见的 `contentType` 取值为 `1`（纯文本）和 `2`（Markdown）。
+
+## 提交文章 \[#提交文章]
+
+`POST https://chat-go.jwzhd.com/open-apis/v1/community/boards/{boardId}/posts`
+
+文章署 API 密钥所属账号的名字。该账号需要有在目标板块发文的权限，账号注册须满 24 小时。API 发文和编辑支持无需扣金币的板块。
+
+请求使用 `Content-Type: application/json`，并带上 `Authorization` 和 `Idempotency-Key` 请求头。
+
+| 正文字段          | 类型  | 说明                         |
+| ------------- | --- | -------------------------- |
+| `title`       | 字符串 | 必填。标题最多 1000 个字符           |
+| `content`     | 字符串 | 必填。正文最多 65,535 个 UTF-8 字节  |
+| `contentType` | 整数  | 必填。`1` 为纯文本，`2` 为 Markdown |
+
+标题和正文须包含实际内容。为每次提交生成一个新的 `Idempotency-Key`，长度为 1–128 个可见 ASCII 字符。超时重试时，使用原来的密钥值和相同的请求内容。服务端会返回同一个文章 ID 和版本号。
+
+### 请求示例 \[#请求示例-2]
+
+```bash
+REQUEST_ID='替换为这次发文的唯一标识'
+
+curl --silent --show-error \
+  "https://chat-go.jwzhd.com/open-apis/v1/community/boards/${BOARD_ID}/posts" \
+  --header "Authorization: Bearer ${YUNHU_API_KEY}" \
+  --header "Idempotency-Key: ${REQUEST_ID}" \
+  --header "Content-Type: application/json" \
+  --data '{"title":"社区文章标题","content":"这是文章正文。","contentType":1}'
+```
+
+### 响应 \[#响应]
+
+HTTP `201` 表示文章已发布，有权限的读者可以立即在列表和详情中看到它。
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "postId": 123456,
+    "version": 1,
+    "reviewStatus": "published"
+  }
+}
+```
+
+作者可以用返回的 `postId` 获取详情。详情中的 `data.review.version` 是编辑时使用的版本号，`data.review.status` 为 `published` 表示该版本通过 API 直接发布。响应保留 `reviewStatus` 和 `review` 字段名。
+
+## 编辑文章 \[#编辑文章]
+
+`POST https://chat-go.jwzhd.com/open-apis/v1/community/posts/{postId}/edit`
+
+账号可以编辑自己通过 API 创建的文章。请求再次提交完整的 `title`、`content`、`contentType`，并传入详情里最新的 `data.review.version`。
+
+```bash
+curl --silent --show-error \
+  "https://chat-go.jwzhd.com/open-apis/v1/community/posts/${POST_ID}/edit" \
+  --header "Authorization: Bearer ${YUNHU_API_KEY}" \
+  --header "Content-Type: application/json" \
+  --data '{"title":"更新后的标题","content":"更新后的完整正文。","contentType":1,"version":1}'
+```
+
+编辑成功返回 HTTP `200`、原文章 ID、新版本号和 `reviewStatus: "published"`。新版立即生效。版本过期时返回 `409`，请先重新读取详情，再决定如何提交。
+
+## 删除文章 \[#删除文章]
+
+`POST https://chat-go.jwzhd.com/open-apis/v1/community/posts/{postId}/delete`
+
+可删除当前账号在云湖中有权删除的文章。文章作者、板块创建者、该板块管理员或超级管理员可以按社区权限删除文章。只需在路径中传入 `postId`，请求无需正文、版本号或幂等键。
+
+```bash
+curl --silent --show-error --request POST \
+  "https://chat-go.jwzhd.com/open-apis/v1/community/posts/${POST_ID}/delete" \
+  --header "Authorization: Bearer ${YUNHU_API_KEY}"
+```
+
+成功返回 HTTP `200`，以及被删除的文章 ID。
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "postId": 123456
+  }
+}
+```
+
+文章删除后会立即从列表和详情中消失。对同一篇有权删除的文章重复发送删除请求，仍会返回成功。
+
+## 错误处理 \[#错误处理]
+
+读取、编辑或删除成功返回 HTTP `200`，新文章发布成功返回 HTTP `201`，响应中的 `code` 都为数字 `1`。失败时，根据 HTTP 状态和响应中的字符串 `code` 处理。
+
+| HTTP 状态 | `code`                   | 说明                                       |
+| ------- | ------------------------ | ---------------------------------------- |
+| `400`   | `invalid_parameter`      | 请求参数无效，例如 ID 格式有误、`limit` 超出范围或游标不属于当前板块 |
+| `401`   | `invalid_api_key`        | 密钥缺失、无效或已撤销，请检查请求头和客户端里的密钥状态             |
+| `404`   | `board_not_found`        | 板块不存在，或当前账号无权查看                          |
+| `404`   | `post_not_found`         | 文章不存在，或当前账号无权查看，例如文章是草稿、已删除或未通过审核        |
+| `403`   | `publish_forbidden`      | 当前账号不符合板块的发文规则，或账号受到发文限制                 |
+| `403`   | `coin_board_unsupported` | 目标板块需要金币，暂不支持通过 API 发文或编辑                |
+| `403`   | `post_not_api_managed`   | 该文章由客户端创建，请在客户端编辑                        |
+| `404`   | `resource_not_found`     | 写入的目标不存在，或当前账号无权操作                       |
+| `409`   | `version_conflict`       | 编辑版本已过期，请重新获取详情                          |
+| `409`   | `idempotency_conflict`   | 发文时，同一个幂等键已用于不同请求                        |
+| `413`   | `payload_too_large`      | 请求体超过 512 KiB                            |
+| `503`   | `service_unavailable`    | 服务暂时不可用，稍后可重试                            |
+
+---
+
+---
+url: /api/bot/群标签管理/修改标签.md
+---
+# 修改标签 (/group-management/group-tags/edit-tag)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/tag/edit?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/tag/edit?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "groupId": "123456",
+    "tag": "VIP用户",
+    "newTag": "SVIP用户",
+    "color": "#FF5733",
+    "desc": "VIP会员用户标签（已更新）",
+    "sort": 2
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明                       |
+| ------- | ------ | ---- | ------------------------ |
+| groupId | string | 是    | 群组ID                     |
+| tag     | string | 是    | 要修改的标签名称                 |
+| newTag  | string | 否    | 新的标签名称，不传则不修改标签名称        |
+| color   | string | 否    | 标签颜色，格式为#RRGGBB，如#FF5733 |
+| desc    | string | 否    | 标签描述                     |
+| sort    | int64  | 否    | 排序值，值越小越靠前               |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许控制标签组`权限（allowGroupTagManage = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                                |
+| ---- | --------------------------------- |
+| 1002 | 参数缺失或有误                           |
+| 1003 | 未授权（非法token）                      |
+| -1   | 业务错误（如机器人不在群中、无权限、标签不存在、标签名称已存在等） |
+
+---
+
+---
+url: /api/bot/群标签管理/创建标签.md
+---
+# 创建标签 (/group-management/group-tags/create-tag)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/tag/create?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/tag/create?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "groupId": "123456",
+    "tag": "VIP用户",
+    "color": "#FF5733",
+    "desc": "VIP会员用户标签",
+    "sort": 1
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明                       |
+| ------- | ------ | ---- | ------------------------ |
+| groupId | string | 是    | 群组ID                     |
+| tag     | string | 是    | 标签名称，最长9个字符              |
+| color   | string | 否    | 标签颜色，格式为#RRGGBB，如#FF5733 |
+| desc    | string | 否    | 标签描述                     |
+| sort    | int64  | 否    | 排序值，值越小越靠前               |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许控制标签组`权限（allowGroupTagManage = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                        |
+| ---- | ------------------------- |
+| 1002 | 参数缺失或有误                   |
+| 1003 | 未授权（非法token）              |
+| -1   | 业务错误（如机器人不在群中、无权限、标签已存在等） |
+
+---
+
+---
+url: /api/bot/群标签管理/删除标签.md
+---
+# 删除标签 (/group-management/group-tags/delete-tag)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/tag/delete?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/tag/delete?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "tag": "VIP用户",
+    "groupId": "123456"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明   |
+| ------- | ------ | ---- | ---- |
+| tag     | string | 是    | 标签名称 |
+| groupId | string | 是    | 群组ID |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许控制标签组`权限（allowGroupTagManage = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                        |
+| ---- | ------------------------- |
+| 1002 | 参数缺失或有误                   |
+| 1003 | 未授权（非法token）              |
+| -1   | 业务错误（如机器人不在群中、无权限、标签不存在等） |
+
+---
+
+---
+url: /api/bot/群标签管理/给用户添加标签.md
+---
+# 给用户添加标签 (/group-management/group-tags/add-user-tag)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/tag/user-relate?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/tag/user-relate?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "userId": "7058262",
+    "tag": "VIP用户",
+    "groupId": "123456"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明   |
+| ------- | ------ | ---- | ---- |
+| userId  | string | 是    | 用户ID |
+| tag     | string | 是    | 标签名称 |
+| groupId | string | 是    | 群组ID |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许控制标签组`权限（allowGroupTagManage = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                              |
+| ---- | ------------------------------- |
+| 1002 | 参数缺失或有误                         |
+| 1003 | 未授权（非法token）                    |
+| -1   | 业务错误（如机器人不在群中、无权限、标签不存在、用户不存在等） |
+
+---
+
+---
+url: /api/bot/群标签管理/给用户移除标签.md
+---
+# 给用户移除标签 (/group-management/group-tags/remove-user-tag)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/tag/user-relate-cancel?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/tag/user-relate-cancel?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "userId": "7058262",
+    "tag": "VIP用户",
+    "groupId": "123456"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明   |
+| ------- | ------ | ---- | ---- |
+| userId  | string | 是    | 用户ID |
+| tag     | string | 是    | 标签名称 |
+| groupId | string | 是    | 群组ID |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许控制标签组`权限（allowGroupTagManage = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                                |
+| ---- | --------------------------------- |
+| 1002 | 参数缺失或有误                           |
+| 1003 | 未授权（非法token）                      |
+| -1   | 业务错误（如机器人不在群中、无权限、标签不存在、用户不在群聊中等） |
+
+---
+
+---
+url: /api/bot/群标签管理/获取群标签列表.md
+---
+# 获取群标签列表 (/group-management/group-tags/list-group-tags)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/tag/list?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/tag/list?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "groupId": "123456"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明   |
+| ------- | ------ | ---- | ---- |
+| groupId | string | 是    | 群组ID |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中
+
+### 响应内容 \[#响应内容]
+
+| 字段                 | 类型     | 说明          |
+| ------------------ | ------ | ----------- |
+| code               | int    | 响应代码        |
+| msg                | string | 响应信息，包括异常信息 |
+| data               | Object | 返回数据        |
+| data.list          | Array  | 标签列表        |
+| data.list\[].tag   | string | 标签名称        |
+| data.list\[].desc  | string | 标签描述        |
+| data.list\[].color | string | 标签颜色        |
+| data.list\[].sort  | int64  | 排序值         |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {
+        "list": [
+            {
+                "tag": "VIP用户",
+                "desc": "VIP会员用户标签",
+                "color": "#FF5733",
+                "sort": 1
+            },
+            {
+                "tag": "活跃用户",
+                "desc": "活跃用户标签",
+                "color": "#33C4FF",
+                "sort": 2
+            }
+        ]
+    }
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明              |
+| ---- | --------------- |
+| 1002 | 参数缺失或有误         |
+| 1003 | 未授权（非法token）    |
+| -1   | 业务错误（如机器人不在群中等） |
+
+---
+
+---
+url: /api/bot/群聊管理/用户禁言 .md
+---
+# 用户禁言 (/group-management/gag-user)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/gag-member?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/gag-member?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "userId": "7058262",
+    "groupId": "123456",
+    "gag": 600
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明                                                                                                        |
+| ------- | ------ | ---- | --------------------------------------------------------------------------------------------------------- |
+| userId  | string | 是    | 被禁言用户ID                                                                                                   |
+| groupId | string | 是    | 群组ID                                                                                                      |
+| gag     | int64  | 是    | 禁言时长（秒）0: 解除禁言600: 禁言10分钟3600: 禁言1小时21600: 禁言6小时43200: 禁言12小时-1: 永久禁言 |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许禁言用户`权限（allowGagMember = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                  |
+| ---- | ------------------- |
+| 1002 | 参数缺失或有误             |
+| 1003 | 未授权（非法token）        |
+| -1   | 业务错误（如机器人不在群中、无权限等） |
+
+---
+
+---
+url: /api/bot/群聊管理/移除群成员 .md
+---
+# 移除群成员 (/group-management/remove-group-member)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/remove-member?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/remove-member?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "userId": "7058262",
+    "groupId": "123456"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明      |
+| ------- | ------ | ---- | ------- |
+| userId  | string | 是    | 被移除用户ID |
+| groupId | string | 是    | 群组ID    |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许移除群成员`权限（allowRemoveMember = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                  |
+| ---- | ------------------- |
+| 1002 | 参数缺失或有误             |
+| 1003 | 未授权（非法token）        |
+| -1   | 业务错误（如机器人不在群中、无权限等） |
+
+---
+
+---
+url: /api/bot/群聊管理/群内消息类型控制 .md
+---
+# 群内消息类型控制 (/group-management/group-message-type-control)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/msg-type-limit?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`POST`
+
+### 请求示例 \[#请求示例]
+
+```json
+curl --location --request POST 'https://chat-go.jwzhd.com/open-apis/v1/group/msg-type-limit?token=xxxxxxxxxx' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+    "groupId": "123456",
+    "type": "text,image,video"
+}'
+```
+
+### 请求头 \[#请求头]
+
+```json
+Content-Type: "application/json; charset=utf-8"
+```
+
+### 请求参数 \[#请求参数]
+
+| 字段      | 类型     | 是否必填 | 说明                              |
+| ------- | ------ | ---- | ------------------------------- |
+| groupId | string | 是    | 群组ID                            |
+| type    | string | 否    | 允许的消息类型，多个类型用逗号分隔。为空表示不限制任何消息类型 |
+
+### type参数说明 \[#type参数说明]
+
+type参数为消息类型名称，多个类型用逗号分隔，如：`"text,image,video"`
+
+**为空时表示不限制任何消息类型**
+
+#### 消息类型对照表 \[#消息类型对照表]
+
+| 类型名称       | 说明         |
+| ---------- | ---------- |
+| text       | 文本消息       |
+| image      | 图片消息       |
+| markdown   | MARKDOWN消息 |
+| file       | 文件消息       |
+| post       | 帖子消息       |
+| expression | 表情消息       |
+| html       | HTML消息     |
+| video      | 视频消息       |
+| audio      | 语音消息       |
+| liveAudio  | 语音通话       |
+
+### 权限说明 \[#权限说明]
+
+机器人需要在该群聊中，且拥有`允许修改群信息`权限（allowEditGroupInfo = 1）
+
+### 响应内容 \[#响应内容]
+
+| 字段   | 类型     | 说明          |
+| ---- | ------ | ----------- |
+| code | int    | 响应代码        |
+| msg  | string | 响应信息，包括异常信息 |
+| data | Object | 返回数据        |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+    "code": 1,
+    "msg": "success",
+    "data": {}
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                  |
+| ---- | ------------------- |
+| 1002 | 参数缺失或有误             |
+| 1003 | 未授权（非法token）        |
+| -1   | 业务错误（如机器人不在群中、无权限等） |
+
+### 请求示例 \[#请求示例-1]
+
+#### 允许多种消息类型 \[#允许多种消息类型]
+
+```json
+{
+    "groupId": "123456",
+    "type": "text,image,video,audio"
+}
+```
+
+#### 只允许文本消息 \[#只允许文本消息]
+
+```json
+{
+    "groupId": "123456",
+    "type": "text"
+}
+```
+
+#### 不限制消息类型 \[#不限制消息类型]
+
+```json
+{
+    "groupId": "123456",
+    "type": ""
+}
+```
+
+---
+
+---
+url: /api/bot/群聊管理/获取群信息.md
+---
+# 获取群信息 (/group-management/group-info)
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/info?token=xxxxxxxxxx`
+
+### 请求类型 \[#请求类型]
+
+`GET`
+
+### 请求参数 \[#请求参数]
+
+所有参数均放在 URL 查询字符串中，无需请求正文。
+
+| 字段      | 类型     | 是否必填 | 说明           |
+| ------- | ------ | ---- | ------------ |
+| token   | string | 是    | 当前机器人的 token |
+| groupId | string | 是    | 群 ID         |
+
+### 权限与行为说明 \[#权限与行为说明]
+
+机器人必须仍在目标群中，且群未解散。查询本身不要求机器人具有群管理权限。
+
+permissions 表示当前机器人在该群获得的权限，0 为未授权，1 为已授权。实际写操作仍会执行各自的权限及业务校验。
+
+停用或封禁状态不影响此只读查询。
+
+### 请求示例 \[#请求示例]
+
+```bash
+curl --get 'https://chat-go.jwzhd.com/open-apis/v1/group/info' \
+  --data-urlencode 'token=你的机器人token' \
+  --data-urlencode 'groupId=123456'
+```
+
+### 响应内容 \[#响应内容]
+
+| 字段                                    | 类型      | 说明                                                  |
+| ------------------------------------- | ------- | --------------------------------------------------- |
+| code                                  | int     | 1 表示成功，其他值表示失败                                      |
+| msg                                   | string  | 响应说明                                                |
+| data                                  | Object  | 返回数据                                                |
+| data.groupId                          | string  | 群 ID                                                |
+| data.name                             | string  | 群名称                                                 |
+| data.avatarUrl                        | string  | 群头像 URL                                             |
+| data.introduction                     | string  | 群简介                                                 |
+| data.headcount                        | int64   | 群人数                                                 |
+| data.msgTypeLimit                     | string  | 逗号分隔的消息类型数字 ID，如 1,2；空字符串表示无限制。与设置接口的英文类型参数格式不同     |
+| data.isBanned                         | boolean | 当前是否处于封禁状态                                          |
+| data.banEndTime                       | int64   | 封禁结束的 Unix 秒时间戳；永久封禁为 0；未封禁或已到期也为 0，需结合 isBanned 判断 |
+| data.banReason                        | string  | 当前封禁原因；未封禁或已到期为空字符串                                 |
+| data.permissions                      | Object  | 当前机器人在该群的管理权限                                       |
+| data.permissions.allowEditGroupInfo   | int64   | 是否允许修改群信息，0/1                                       |
+| data.permissions.allowGagMember       | int64   | 是否允许禁言成员，0/1                                        |
+| data.permissions.allowRemoveMember    | int64   | 是否允许移除成员，0/1                                        |
+| data.permissions.allowGroupTagManage  | int64   | 是否允许管理群标签，0/1                                       |
+| data.permissions.allowGetGroupMembers | int64   | 是否允许获取群成员列表，0/1，默认0                                 |
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "groupId": "123456",
+    "name": "示例群",
+    "avatarUrl": "https://example.com/group.png",
+    "introduction": "示例群简介",
+    "headcount": 20,
+    "msgTypeLimit": "1,2",
+    "isBanned": false,
+    "banEndTime": 0,
+    "banReason": "",
+    "permissions": {
+      "allowEditGroupInfo": 1,
+      "allowGagMember": 1,
+      "allowRemoveMember": 0,
+      "allowGroupTagManage": 1,
+      "allowGetGroupMembers": 0
+    }
+  }
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+| 错误码  | 说明                                       |
+| ---- | ---------------------------------------- |
+| 1    | 成功                                       |
+| 1002 | token 缺失或请求参数有误                          |
+| 1003 | token 无效或对应机器人已删除；群详情查询时也表示机器人未加入该群或群不存在 |
+| -1   | 数据库查询失败，请稍后重试                            |
+
+业务结果请检查响应中的 `code`，这些业务错误仍返回 HTTP 200。
+
+---
+
+---
+url: /api/bot/群聊管理/获取群成员列表.md
+---
+# 获取群成员列表 (/group-management/group-members)
+
+群主或管理员须在群内机器人权限设置中开启“允许获取群成员列表”，默认关闭。
+
+### 请求URL \[#请求url]
+
+`https://chat-go.jwzhd.com/open-apis/v1/group/members?token=xxxxxxxxxx&groupId=123456`
+
+### 请求类型 \[#请求类型]
+
+`GET`
+
+### 请求参数 \[#请求参数]
+
+全部通过 URL 查询参数传递，无需请求正文。
+
+| 字段      | 类型     | 是否必填 | 说明                 |
+| ------- | ------ | ---- | ------------------ |
+| token   | string | 是    | 当前机器人的 token       |
+| groupId | string | 是    | 群 ID               |
+| page    | int    | 否    | 页码，默认1，范围1–1000000 |
+| size    | int    | 否    | 每页数量，默认20，范围1–100  |
+
+### 权限与行为说明 \[#权限与行为说明]
+
+* 机器人必须仍在目标群中，且群未解散。
+* 群主或管理员必须显式授予 allowGetGroupMembers 权限；仅有禁言、踢人等其他权限不能读取成员列表。
+* 开启授权后，机器人可以读取完整成员名单，包括开启“隐藏群成员”的群。
+* 关闭授权后，后续请求会被拒绝。机器人退出后重新加入，需要重新授权。
+* 仅返回仍在群中的未删除用户，按成员等级及群成员记录 ID 倒序。
+* 返回列表和 total 使用相同的成员过滤条件；无结果或页码超出范围时 list=\[]。
+* 接口沿用现有开放接口限流，触发时返回1007。
+
+### 请求示例 \[#请求示例]
+
+```bash
+curl --get 'https://chat-go.jwzhd.com/open-apis/v1/group/members' \
+  --data-urlencode 'token=你的机器人token' \
+  --data-urlencode 'groupId=123456' \
+  --data-urlencode 'page=1' \
+  --data-urlencode 'size=20'
+```
+
+### 响应内容 \[#响应内容]
+
+| 字段                         | 类型     | 说明                                         |
+| -------------------------- | ------ | ------------------------------------------ |
+| code                       | int    | 1 表示成功，其他值表示失败                             |
+| msg                        | string | 响应说明                                       |
+| data                       | Object | 返回数据                                       |
+| data.list                  | Array  | 成员列表，无结果时为空数组                              |
+| data.list\[].userId        | string | 用户 ID                                      |
+| data.list\[].nickname      | string | 账号昵称                                       |
+| data.list\[].groupNickname | string | 群昵称，未设置时为空字符串；展示时可优先使用群昵称                  |
+| data.list\[].avatarUrl     | string | 头像 URL                                     |
+| data.list\[].userLevel     | string | 群成员角色：`owner` 群主、`admin` 管理员、`member` 普通成员 |
+| data.total                 | int64  | 符合条件的成员总数                                  |
+| data.page                  | int    | 当前页码                                       |
+| data.size                  | int    | 每页数量                                       |
+
+不返回手机号、邮箱、密码或其他个人资料。
+
+### 响应示例 \[#响应示例]
+
+```json
+{
+  "code": 1,
+  "msg": "success",
+  "data": {
+    "list": [
+      {
+        "userId": "654321",
+        "nickname": "示例用户",
+        "groupNickname": "群内昵称",
+        "avatarUrl": "https://example.com/avatar.png",
+        "userLevel": "member"
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "size": 20
+  }
+}
+```
+
+### 错误码说明 \[#错误码说明]
+
+业务错误仍返回 HTTP 200，请检查 code。
+
+| 错误码  | 说明                                    |
+| ---- | ------------------------------------- |
+| 1002 | token 或 groupId 缺失，或分页参数有误            |
+| 1003 | token 无效、机器人已删除、未加入目标群、群已解散或未获得成员列表权限 |
+| 1007 | 请求过于频繁，请降低频次                          |
+| -1   | 数据库查询失败，请稍后重试                         |
+
+### MCP \[#mcp]
+
+对应只读工具 list\_group\_members，权限限制与 REST 接口一致。
+
+```json
+{"name":"list_group_members","arguments":{"groupId":"123456","page":1,"size":20}}
+```
+
+凭证使用 MCP 的 Authorization: Bearer 请求头，不放在工具参数中。
 
 ---
 
